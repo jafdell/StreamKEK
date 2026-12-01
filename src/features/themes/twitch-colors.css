@@ -161,11 +161,12 @@ html.tw-root--theme-dark[data-skek-theme-base='light']:not([data-skek-theme='lig
 }
 
 /* A theme's backdrop shows wherever Twitch's page has nothing over its background, like Browse,
-   and a line in the theme's two colors runs under the top bar. */
+   and a line in the theme's two colors runs under the top bar. Ambient has no line, since its top
+   bar takes the stream's colors. */
 html[data-skek-theme-base]:not([data-skek-theme='dark'], [data-skek-theme='light']) body {
   background-image: var(--skek-t-backdrop);
 }
-html[data-skek-theme-base]:not([data-skek-theme='dark'], [data-skek-theme='light']) .top-nav__menu {
+html[data-skek-theme-base]:not([data-skek-theme='dark'], [data-skek-theme='light'], [data-skek-theme='ambient']) .top-nav__menu {
   background-image: linear-gradient(90deg, var(--skek-t-accent), var(--skek-t-accent-2));
   background-position: 0 100%;
   background-size: 100% 2px;

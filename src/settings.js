@@ -244,13 +244,14 @@
         { value: 'autumn', label: 'Autumn', group: 'Seasons', base: 'dark' },
         { value: 'christmas', label: 'Christmas', group: 'Specials', base: 'dark' },
         { value: 'halloween', label: 'Halloween', group: 'Specials', base: 'dark' },
+        { value: 'ambient', label: 'Ambient', group: 'Specials', base: 'dark' },
       ],
     },
     {
       key: 'themeAnimations',
       category: 'Appearance',
       label: 'Theme animations',
-      hint: 'Gentle motion in the Seasons and Specials themes, like snow falling in Winter. It shows behind the sidebar and where a page is empty, never over the video or chat.',
+      hint: "Gentle motion in the Seasons and Specials themes, like snow falling in Winter. It shows behind the sidebar and where a page is empty, never over the video or chat. Also the stream's colors around the player in Ambient.",
       default: true,
     },
   ];
