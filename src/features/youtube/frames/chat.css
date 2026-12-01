@@ -55,6 +55,27 @@ html.skek[data-skek-theme-base='light']:not([data-skek-theme='light']) {
   --skek-focus: oklch(from var(--skek-t-accent) min(l, 0.6) c h);
 }
 
+/* In the stream view's theatre mode, stacked mode and floating chat, chat is dark in a light theme
+   too, as Twitch's own is in theatre mode. streams/frames/chat-settings.js marks it on <html>, and
+   chat.js does the names and YouTube's own dark mode. A light theme gets Twitch's Dark, and keeps
+   its button, with its link color made light enough to read. */
+html.skek[data-skek-chat-dark][data-skek-theme-base='light'] {
+  --skek-bg: #18181b;
+  --skek-alt: #26262c;
+  --skek-hover: rgba(83, 83, 95, 0.48);
+  --skek-text: #efeff1;
+  --skek-muted: #d3d3d9;
+  --skek-input: rgba(83, 83, 95, 0.38);
+  --skek-focus: #a970ff;
+  --skek-link: #bf94ff;
+  --skek-border: rgba(83, 83, 95, 0.48);
+  --skek-shadow: rgba(0, 0, 0, 0.5);
+}
+html.skek[data-skek-chat-dark][data-skek-theme-base='light']:not([data-skek-theme='light']) {
+  --skek-focus: var(--skek-t-accent);
+  --skek-link: oklch(from var(--skek-t-link) max(l, 0.8) c h);
+}
+
 /* streams/frames/chat-settings.js sets the real size. */
 html.skek { --skek-chat-size: 14px; }
 
@@ -80,7 +101,6 @@ html.skek * {
 
 /* Twitch's frame draws the header; YouTube's would just duplicate it. */
 html.skek yt-live-chat-header-renderer,
-html.skek #manager-pages > #ticker-bar,
 html.skek yt-live-chat-restricted-participation-renderer #icon {
   display: none !important;
 }
@@ -172,11 +192,9 @@ html.skek yt-live-chat-message-input-renderer :is(#emoji-picker-button, #picker-
 html.skek :is(#jewels-gifts-button button, #product-picker #button, #fab-container) {
   background: var(--skek-input) !important;
 }
-html.skek yt-live-chat-message-input-renderer #input-manager,
 html.skek yt-live-chat-message-input-renderer #top { background: transparent !important; }
 html.skek yt-live-chat-message-input-renderer #author-photo,
-html.skek yt-live-chat-message-input-renderer #author-name,
-html.skek yt-live-chat-message-input-renderer #author { display: none !important; }
+html.skek yt-live-chat-message-input-renderer #author-name { display: none !important; }
 html.skek yt-live-chat-text-input-field-renderer {
   flex: 1 1 0 !important;
   width: auto !important;
@@ -311,13 +329,6 @@ html.skek yt-live-chat-banner-renderer { background: var(--skek-alt) !important;
 /* It's called #contents too, so it picks up the chat's own background from the rule at the top. */
 html.skek yt-live-chat-banner-renderer #contents { background: transparent !important; }
 
-html.skek #action-manager,
-html.skek #manager-pages,
-html.skek yt-live-chat-renderer #input-manager {
-  background: var(--skek-bg) !important;
-  border-top: 0 !important;
-}
-
 /* YouTube keeps its chat at least 320px tall, which would push the message box out of a
    shorter frame, like stacked mode's in a wide window. */
 html.skek yt-live-chat-app { min-height: 0 !important; }
@@ -343,16 +354,13 @@ html.skek[data-skek-transparent] #items,
 html.skek[data-skek-transparent] yt-live-chat-ticker-renderer,
 html.skek[data-skek-transparent] yt-live-chat-viewer-engagement-message-renderer,
 html.skek[data-skek-transparent] yt-live-chat-viewer-engagement-message-renderer #card,
-html.skek[data-skek-transparent] yt-live-chat-message-input-renderer,
-html.skek[data-skek-transparent] #action-manager,
-html.skek[data-skek-transparent] #manager-pages,
-html.skek[data-skek-transparent] yt-live-chat-renderer #input-manager {
+html.skek[data-skek-transparent] yt-live-chat-message-input-renderer {
   background: transparent !important;
 }
 /* YouTube's line between the donation chips and the messages, which would show against the video. */
 html.skek[data-skek-transparent] #contents > #separator { display: none !important; }
 html.skek[data-skek-transparent] #items {
-  text-shadow: 0 0 3px var(--skek-halo), 0 1px 2px var(--skek-halo);
+  text-shadow: 0 0 3px #000, 0 1px 2px #000;
 }
 /* The message box and what's under it show only while using the window, so chat can fill it. */
 html.skek[data-skek-transparent]:not(:hover, :focus-within) #panel-pages { display: none !important; }
@@ -384,8 +392,6 @@ html.skek[data-skek-transparent][data-skek-float-messages] :is(yt-live-chat-text
 html.skek[data-skek-transparent][data-skek-float-messages][data-skek-float-align='right'] :is(yt-live-chat-text-message-renderer, yt-live-chat-viewer-engagement-message-renderer) {
   margin-left: auto !important;
 }
-html.skek[data-skek-theme-base='dark'] { --skek-halo: #000; }
-html.skek[data-skek-theme-base='light'] { --skek-halo: #fff; }
 
 /* Twitch-style thin scrollbar */
 html.skek #item-scroller { scrollbar-width: thin; scrollbar-color: var(--skek-border) transparent; }

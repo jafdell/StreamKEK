@@ -59,11 +59,12 @@
 
   // In floating chat the window draws the background, so the frame has to stop drawing its own.
   // The frame also lines up its messages and draws their backgrounds, as the window's switches say.
+  // In theatre mode, stacked mode and floating chat, chat is dark whichever theme is on.
   function syncChatFrame() {
     const { view } = state;
     const chatFrame = view?.refs.chat.querySelector('iframe');
     chatFrame?.contentWindow.postMessage(
-      { skekChatTransparent: view.layout === 'floating', skekChatFloat: skek.floatingWindow.look() },
+      { skekChatTransparent: view.layout === 'floating', skekChatDark: !!view.layout, skekChatFloat: skek.floatingWindow.look() },
       new URL(chatFrame.src).origin,
     );
   }
