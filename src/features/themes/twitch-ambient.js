@@ -249,8 +249,10 @@
     if (!onPage) document.body.append(light);
     const frame = playerFrame();
     if (frame) {
-      // Its answer comes to hear().
-      frame.contentWindow?.postMessage({ skekAmbient: 'read' }, new URL(frame.src).origin);
+      // Until the site's page has loaded in it, a frame holds a blank page of Twitch's own, which
+      // this page can see into, and a message for the site would be refused there with an error.
+      // The answer comes to hear().
+      if (!frame.contentDocument) frame.contentWindow?.postMessage({ skekAmbient: 'read' }, new URL(frame.src).origin);
       if (performance.now() - answered > SILENCE_MS) dark();
       return;
     }
