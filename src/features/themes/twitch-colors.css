@@ -103,8 +103,12 @@ html[data-skek-theme-base='dark']:not([data-skek-theme='dark']) .tw-root--theme-
 }
 
 /* A light theme: greys 15 down to 9 are its backgrounds, lightest first, and 1 to 8 its text.
-   Twitch's light panels are plain white, which no ramp reaches, so those are set by name. */
-html[data-skek-theme-base='light']:not([data-skek-theme='light']),
+   Twitch's light panels are plain white, which no ramp reaches, so those are set by name.
+   Not while Twitch has the whole page in its dark theme, which theatre mode does whichever theme
+   is on, and stacked mode and floating chat with it: Twitch's light text couldn't be read on
+   these backgrounds, so a light theme leaves Twitch its own dark greys there, as Twitch's own
+   Light does. */
+html[data-skek-theme-base='light']:not([data-skek-theme='light'], .tw-root--theme-dark),
 html[data-skek-theme-base='light']:not([data-skek-theme='light']) .tw-root--theme-light {
   --color-hinted-grey-15: var(--skek-t-bg);
   --color-hinted-grey-14: var(--skek-t-raised);
@@ -140,6 +144,20 @@ html[data-skek-theme-base='light']:not([data-skek-theme='light']) .tw-root--them
   /* A link under the mouse goes a little lighter, as Twitch's does. */
   --color-text-link-hover: oklch(from var(--skek-t-link) calc(l + 0.07) c h);
   --color-text-link-focus: oklch(from var(--skek-t-link) calc(l + 0.07) c h);
+}
+
+/* A light theme while Twitch is dark, in those modes: its link color is a dark one, so it's made
+   light enough to read on Twitch's dark greys. Its buttons stay as they are. */
+html.tw-root--theme-dark[data-skek-theme-base='light']:not([data-skek-theme='light']) {
+  --color-text-link: oklch(from var(--skek-t-link) max(l, 0.8) c h);
+  --color-text-link-active: oklch(from var(--skek-t-link) max(l, 0.8) c h);
+  --color-text-link-visited: oklch(from var(--skek-t-link) max(l, 0.8) c h);
+  --color-text-link-hover: oklch(from var(--skek-t-link) calc(max(l, 0.8) - 0.07) c h);
+  --color-text-link-focus: oklch(from var(--skek-t-link) calc(max(l, 0.8) - 0.07) c h);
+  --color-text-tab-active: oklch(from var(--skek-t-link) max(l, 0.8) c h);
+  --color-border-tab-active: oklch(from var(--skek-t-link) max(l, 0.8) c h);
+  --color-border-tab-hover: oklch(from var(--skek-t-link) max(l, 0.8) c h);
+  --color-border-tab-focus: oklch(from var(--skek-t-link) max(l, 0.8) c h);
 }
 
 /* A theme's backdrop shows wherever Twitch's page has nothing over its background, like Browse,

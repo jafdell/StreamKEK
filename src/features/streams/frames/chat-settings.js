@@ -1,8 +1,9 @@
-// Runs in a site's chat frame: the Theme setting, the Chat font size setting, and floating chat's
-// see-through background, with which edge its messages line up against and whether each has a
-// background of its own. The site's own chat.css uses data-skek-theme, data-skek-theme-base,
-// --skek-chat-size, data-skek-transparent, data-skek-float-align, data-skek-float-messages and
-// --skek-float-opacity. Twitch's own chat is in features/chat/font-size.css and player/modes.css.
+// Runs in a site's chat frame: the Theme setting, the Chat font size setting, whether chat is dark
+// whichever theme is on, as it is in theatre mode, stacked mode and floating chat, and floating
+// chat's see-through background, with which edge its messages line up against and whether each has
+// a background of its own. The site's own chat.css uses data-skek-theme, data-skek-theme-base,
+// --skek-chat-size, data-skek-chat-dark, data-skek-transparent, data-skek-float-align,
+// data-skek-float-messages and --skek-float-opacity. Twitch's own chat is in features/chat/font-size.css and player/modes.css.
 (() => {
   'use strict';
 
@@ -42,6 +43,7 @@
     const transparent = event.data?.skekChatTransparent;
     if (typeof transparent !== 'boolean') return;
     root.toggleAttribute('data-skek-transparent', transparent);
+    root.toggleAttribute('data-skek-chat-dark', event.data.skekChatDark === true);
     const float = transparent ? event.data.skekChatFloat : null;
     if (float?.align === 'right') root.dataset.skekFloatAlign = 'right';
     else delete root.dataset.skekFloatAlign;

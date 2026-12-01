@@ -5,6 +5,10 @@ What's new in each version of StreamKEK, newest first.
 <!-- The settings window shows this file under What's new, so keep its shape: a "## version - date"
      heading, then one "- " line per change, with ** around the part to show in bold. -->
 
+## 1.11.1 - 2026-12-01
+
+- **Fixed:** with a light theme, like Cotton Candy, chat in theatre mode, stacked mode and floating chat was hard to read. It's now dark there in every theme, on Twitch, YouTube and Kick streams.
+
 ## 1.11.0 - 2026-11-28
 
 - **Picture-in-picture (Alt+P):** a button in Twitch's player pops the stream out into a small window that stays on top of your other apps. YouTube and Kick streams, and every stream in multi-stream, have one too, at the middle of the player's right edge. Twitch keeps the stream's quality while the window is open.

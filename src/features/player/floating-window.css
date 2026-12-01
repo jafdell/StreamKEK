@@ -5,17 +5,15 @@
    against, and data-skek-float-messages while the background is behind each message only. Each
    chat does those itself: player/modes.css for Twitch's, a site's frames/chat.css for its own. */
 
+/* The window is dark whichever theme is on, since every chat in it has light text. A light theme
+   has Twitch's dark color, as Twitch's own Dark and Light do. */
 html {
   --skek-float-bar-height: 32px;
   --skek-float-color: #18181b;
   --skek-float-halo: #000;
 }
-html[data-skek-theme-base='light'] {
-  --skek-float-color: #fff;
-  --skek-float-halo: #fff;
-}
-/* Every other theme, from its colors in features/themes/palettes.css. */
-html[data-skek-theme-base]:not([data-skek-theme='dark'], [data-skek-theme='light']) {
+/* A dark theme has its own, from its colors in features/themes/palettes.css. */
+html[data-skek-theme-base='dark']:not([data-skek-theme='dark']) {
   --skek-float-color: var(--skek-t-base);
 }
 
