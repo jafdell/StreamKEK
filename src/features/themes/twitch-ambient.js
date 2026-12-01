@@ -1,4 +1,4 @@
-// The Ambient theme's light: the colors of the stream, on the page around Twitch's player, the way
+// The Ambient theme's light: the colors of the stream, on the page around the player, the way
 // lights behind a TV color the wall. A few times a second it reads the video's picture, very small,
 // and draws it over the whole window with each edge of the picture stretched out to the window's
 // edge, softened until it's only color. twitch-ambient.css lays that over the page. The picture's
@@ -8,9 +8,10 @@
 // done only four times a second, and the light fades from each reading to the next without a
 // script: one canvas holds the last light and another fades in over it with the new one.
 //
-// Only Twitch's own player. A YouTube or Kick stream is in a frame, whose picture this page can't
-// read, and so are the players in multi-stream. The Theme animations setting turns it off, and so
-// does asking your computer for less motion.
+// For Twitch's own player, and a YouTube or Kick stream in the stream view. Those are in a frame,
+// whose picture this page can't read, so streams/frames/ambient.js reads it in there and answers
+// when this asks. Not multi-stream, which has several pictures. The Theme animations setting turns
+// it off, and so does asking your computer for less motion.
 (() => {
   'use strict';
 
@@ -18,8 +19,14 @@
 
   const root = document.documentElement;
   const VIDEO = '.video-ref video';
+  // The player's frame of a YouTube or Kick stream, in the stream view.
+  const FRAME_PLAYER = '#skek-view:not(.skek-multi) .skek-player__frame';
   const LIT = 'skek-ambient--lit';
   const SAMPLE_MS = 250;
+  // A frame that hasn't answered for this long has no picture, so its light goes out.
+  const SILENCE_MS = 1000;
+  // The most a frame's picture can be, each way. It sends 32 by 18.
+  const MOST_PIXELS = 64;
   // How much of a new picture goes into the one that's kept, so a flickering stream doesn't
   // flicker the page.
   const EASE = 0.5;
@@ -31,7 +38,7 @@
   // The light is at full strength against the picture and fades to this much of it, this far away.
   const FAR = 0.3;
   const FALLOFF_PX = 480;
-  // The player has to be at least this much of the window's width, which leaves out the small
+  // Twitch's player has to be at least this much of the window's width, which leaves out the small
   // player in the corner while you browse, and the one on the front page.
   const MIN_WIDTH = 0.4;
   // A picture's brightness is raised to this power, which lifts a dark one far more than a bright
@@ -50,6 +57,9 @@
   let litContext;
   let drawn;
   let drawnContext;
+  // A frame's picture as it arrived.
+  let received;
+  let receivedContext;
   // What shows: the last light, and the new one over it. Both are black where there's no light,
   // which adds nothing to the page under them.
   let underContext;
@@ -67,6 +77,7 @@
     [, frameContext] = canvas(FRAME, { willReadFrequently: true });
     [lit, litContext] = canvas(FRAME);
     [drawn, drawnContext] = canvas(LIGHT, { alpha: false });
+    [received, receivedContext] = canvas(FRAME);
     [under, underContext] = canvas(LIGHT, { alpha: false });
     [over, overContext] = canvas(LIGHT, { alpha: false });
     light = el('div', { id: 'skek-ambient' }, under, over);
@@ -75,6 +86,11 @@
   let timer = null;
   // No picture kept yet that's worth mixing a new one into.
   let empty = true;
+  // Whose picture the light is for: { video } for Twitch's, or { frame, width, height, box } for a
+  // frame's, with what it last said about its picture.
+  let shown = null;
+  // When a frame last answered.
+  let answered = 0;
   let placed = '';
   let fading = null;
   let moving = false;
@@ -95,12 +111,18 @@
     return video;
   }
 
-  // Mixes the video's picture into the one that's kept, then works out the light it gives: each
-  // point is brightened by its own amount, all three colors alike, so it keeps its color.
-  function read(video) {
+  function playerFrame() {
+    if (document.hidden || document.fullscreenElement) return null;
+    return document.querySelector(FRAME_PLAYER);
+  }
+
+  // Mixes a picture, a video's or a canvas's, into the one that's kept, then works out the light it
+  // gives: each point is brightened by its own amount, all three colors alike, so it keeps its
+  // color.
+  function mix(image) {
     frameContext.globalAlpha = empty ? 1 : EASE;
     try {
-      frameContext.drawImage(video, 0, 0, FRAME.width, FRAME.height);
+      frameContext.drawImage(image, 0, 0, FRAME.width, FRAME.height);
     } catch {
       // A picture the browser won't hand over. The light stays as it was.
       return false;
@@ -123,6 +145,15 @@
     return true;
   }
 
+  // The video's box in the window, and the picture's real size. A frame says where its video is
+  // inside itself.
+  function where(source) {
+    if (source.video) return { box: source.video.getBoundingClientRect(), width: source.video.videoWidth, height: source.video.videoHeight };
+    const frame = source.frame.getBoundingClientRect();
+    const { left, top, width, height } = source.box;
+    return { box: { left: frame.left + left, top: frame.top + top, width, height }, width: source.width, height: source.height };
+  }
+
   // Darkens the light where it's far from the picture: `from` and `to` are the two ends of the
   // fade, and the rest is the part of the canvas it's for.
   function dim(fromX, fromY, toX, toY, x, y, width, height) {
@@ -136,14 +167,15 @@
 
   // Draws the light where the picture is, with its edges and corners stretched out to the
   // window's, and cuts the picture's place out of what shows.
-  function draw(video) {
+  function draw(source) {
     const area = light.getBoundingClientRect();
-    const box = video.getBoundingClientRect();
+    const picture = where(source);
+    const { box } = picture;
     // The picture keeps its shape inside the video's box, so a box of another shape has black bars
     // beside or above it. The light starts at the picture and covers those.
-    const scale = Math.min(box.width / video.videoWidth, box.height / video.videoHeight);
-    const pictureWidth = video.videoWidth * scale;
-    const pictureHeight = video.videoHeight * scale;
+    const scale = Math.min(box.width / picture.width, box.height / picture.height);
+    const pictureWidth = picture.width * scale;
+    const pictureHeight = picture.height * scale;
     const left = Math.round(box.left + (box.width - pictureWidth) / 2 - area.left);
     const top = Math.round(box.top + (box.height - pictureHeight) / 2 - area.top);
     const right = Math.round(left + pictureWidth);
@@ -183,8 +215,8 @@
 
   // Shows the light for the picture that's kept. `gently` fades to it from the light before, and
   // otherwise it's there at once, for when the player has moved.
-  function show(video, gently) {
-    draw(video);
+  function show(source, gently) {
+    draw(source);
     fading?.cancel();
     fading = null;
     if (gently) underContext.drawImage(over, 0, 0);
@@ -195,33 +227,70 @@
     if (gently) fading = over.animate({ opacity: [0, 1] }, SAMPLE_MS * 0.9);
   }
 
+  // A new picture from `source`, as a video or a canvas, and whether to light the page with it yet.
+  function reading(source, image, lighting) {
+    const first = empty;
+    if (!mix(image)) return;
+    shown = source;
+    show(source, !first);
+    light.classList.toggle(LIT, lighting);
+  }
+
+  function dark() {
+    light.classList.remove(LIT);
+    // The next picture is another scene, or another channel.
+    empty = true;
+    shown = null;
+  }
+
   function tick() {
-    const video = playerVideo();
     // It fades in, so it's on the page, unlit, one reading before it's lit.
     const onPage = light.isConnected;
     if (!onPage) document.body.append(light);
-    if (!video) {
-      light.classList.remove(LIT);
-      // The next picture is another scene, or another channel.
-      empty = true;
+    const frame = playerFrame();
+    if (frame) {
+      // Its answer comes to hear().
+      frame.contentWindow?.postMessage({ skekAmbient: 'read' }, new URL(frame.src).origin);
+      if (performance.now() - answered > SILENCE_MS) dark();
       return;
     }
-    const first = empty;
-    if (!read(video)) return;
-    show(video, !first);
-    light.classList.toggle(LIT, onPage);
+    const video = playerVideo();
+    if (video) reading({ video }, video, onPage);
+    else dark();
+  }
+
+  // A frame's answer: its picture, the picture's real size, and where its video is in the frame.
+  // The site's own page could send anything from there, so it's only used if it's what
+  // streams/frames/ambient.js sends.
+  function hear(event) {
+    if (timer === null || event.data?.skekFrame !== 'ambient') return;
+    const frame = playerFrame();
+    if (!frame || frame.contentWindow !== event.source) return;
+    const { pixels, width, height, box } = event.data.picture ?? {};
+    const sizes = [pixels?.width, pixels?.height, width, height, box?.width, box?.height];
+    if (!sizes.every((size) => Number.isFinite(size) && size > 0)) return;
+    if (!Number.isFinite(box.left) || !Number.isFinite(box.top)) return;
+    if (!Number.isInteger(pixels.width) || !Number.isInteger(pixels.height) || pixels.width > MOST_PIXELS || pixels.height > MOST_PIXELS) return;
+    if (pixels.data?.length !== pixels.width * pixels.height * 4) return;
+    answered = performance.now();
+    received.width = pixels.width;
+    received.height = pixels.height;
+    receivedContext.putImageData(new ImageData(new Uint8ClampedArray(pixels.data), pixels.width, pixels.height), 0, 0);
+    reading({ frame, width, height, box: { left: box.left, top: box.top, width: box.width, height: box.height } }, received, true);
   }
 
   // The player moves when the page scrolls or the window changes size, and the light has to move
   // with it sooner than the next reading.
   function follow(event) {
-    if (moving || timer === null) return;
-    if (event.type === 'scroll' && !event.target.querySelector?.(VIDEO)) return;
+    const node = shown?.video ?? shown?.frame;
+    if (moving || !node) return;
+    if (event.type === 'scroll' && !event.target.contains?.(node)) return;
     moving = true;
     requestAnimationFrame(() => {
       moving = false;
-      const video = timer !== null && !empty && playerVideo();
-      if (video) show(video, false);
+      if (!shown || empty) return;
+      const still = shown.video ? playerVideo() === shown.video : playerFrame() === shown.frame;
+      if (still) show(shown, false);
     });
   }
 
@@ -234,9 +303,8 @@
     }
     clearInterval(timer);
     timer = null;
-    empty = true;
     placed = '';
-    light.classList.remove(LIT);
+    dark();
     light.remove();
   }
 
@@ -246,6 +314,7 @@
     // page-sync.js keeps the theme and the settings on <html>.
     new MutationObserver(sync).observe(root, { attributeFilter: ['data-skek-theme', 'data-skek-on'] });
     lessMotion.addEventListener('change', sync);
+    addEventListener('message', hear);
     document.addEventListener('scroll', follow, { capture: true, passive: true });
     addEventListener('resize', follow);
   });
