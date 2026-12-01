@@ -242,9 +242,9 @@
         { value: 'spring', label: 'Spring', group: 'Seasons', base: 'light' },
         { value: 'summer', label: 'Summer', group: 'Seasons', base: 'light' },
         { value: 'autumn', label: 'Autumn', group: 'Seasons', base: 'dark' },
+        { value: 'ambient', label: 'Ambient', group: 'Specials', base: 'dark' },
         { value: 'christmas', label: 'Christmas', group: 'Specials', base: 'dark' },
         { value: 'halloween', label: 'Halloween', group: 'Specials', base: 'dark' },
-        { value: 'ambient', label: 'Ambient', group: 'Specials', base: 'dark' },
       ],
     },
     {
