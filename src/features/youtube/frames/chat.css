@@ -80,7 +80,6 @@ html.skek * {
 
 /* Twitch's frame draws the header; YouTube's would just duplicate it. */
 html.skek yt-live-chat-header-renderer,
-html.skek #manager-pages > #ticker-bar,
 html.skek yt-live-chat-restricted-participation-renderer #icon {
   display: none !important;
 }
@@ -172,11 +171,9 @@ html.skek yt-live-chat-message-input-renderer :is(#emoji-picker-button, #picker-
 html.skek :is(#jewels-gifts-button button, #product-picker #button, #fab-container) {
   background: var(--skek-input) !important;
 }
-html.skek yt-live-chat-message-input-renderer #input-manager,
 html.skek yt-live-chat-message-input-renderer #top { background: transparent !important; }
 html.skek yt-live-chat-message-input-renderer #author-photo,
-html.skek yt-live-chat-message-input-renderer #author-name,
-html.skek yt-live-chat-message-input-renderer #author { display: none !important; }
+html.skek yt-live-chat-message-input-renderer #author-name { display: none !important; }
 html.skek yt-live-chat-text-input-field-renderer {
   flex: 1 1 0 !important;
   width: auto !important;
@@ -311,13 +308,6 @@ html.skek yt-live-chat-banner-renderer { background: var(--skek-alt) !important;
 /* It's called #contents too, so it picks up the chat's own background from the rule at the top. */
 html.skek yt-live-chat-banner-renderer #contents { background: transparent !important; }
 
-html.skek #action-manager,
-html.skek #manager-pages,
-html.skek yt-live-chat-renderer #input-manager {
-  background: var(--skek-bg) !important;
-  border-top: 0 !important;
-}
-
 /* YouTube keeps its chat at least 320px tall, which would push the message box out of a
    shorter frame, like stacked mode's in a wide window. */
 html.skek yt-live-chat-app { min-height: 0 !important; }
@@ -343,10 +333,7 @@ html.skek[data-skek-transparent] #items,
 html.skek[data-skek-transparent] yt-live-chat-ticker-renderer,
 html.skek[data-skek-transparent] yt-live-chat-viewer-engagement-message-renderer,
 html.skek[data-skek-transparent] yt-live-chat-viewer-engagement-message-renderer #card,
-html.skek[data-skek-transparent] yt-live-chat-message-input-renderer,
-html.skek[data-skek-transparent] #action-manager,
-html.skek[data-skek-transparent] #manager-pages,
-html.skek[data-skek-transparent] yt-live-chat-renderer #input-manager {
+html.skek[data-skek-transparent] yt-live-chat-message-input-renderer {
   background: transparent !important;
 }
 /* YouTube's line between the donation chips and the messages, which would show against the video. */
