@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "StreamKEK",
-  "version": "1.11.1",
+  "version": "1.12.0",
   "minimum_chrome_version": "145",
   "description": "Gives you more control over watching and chatting on Twitch, and brings YouTube and Kick live streams and their chat there too.",
   "icons": {
@@ -64,6 +64,7 @@
         "src/features/streams/twitch/following.js",
         "src/features/streams/twitch/main.js",
         "src/features/themes/twitch-effects.js",
+        "src/features/themes/twitch-ambient.js",
         "src/features/sidebar/preview.js",
         "src/features/sidebar/current-channel.js",
         "src/features/browse/sort-order.js",
@@ -88,6 +89,7 @@
         "src/features/themes/twitch-colors.css",
         "src/features/themes/twitch-fixed-colors.css",
         "src/features/themes/twitch-effects.css",
+        "src/features/themes/twitch-ambient.css",
         "src/twitch/base.css",
         "src/twitch/settings-button.css",
         "src/twitch/button-intro.css",
@@ -239,6 +241,7 @@
         "src/features/streams/frames/mouse-activity.js",
         "src/features/streams/frames/audio.js",
         "src/features/streams/frames/picture-in-picture.js",
+        "src/features/streams/frames/ambient.js",
         "src/features/youtube/frames/watch.js"
       ],
       "css": [
@@ -291,6 +294,7 @@
         "src/features/streams/frames/mouse-activity.js",
         "src/features/streams/frames/audio.js",
         "src/features/streams/frames/picture-in-picture.js",
+        "src/features/streams/frames/ambient.js",
         "src/features/kick/frames/watch.js"
       ],
       "css": [

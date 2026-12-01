@@ -133,7 +133,7 @@ kbd {
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.9), 0 0 2px rgb(0 0 0 / 0.9);
 }
 html[data-skek-theme-base='light'] .bar { box-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 0 2px rgb(0 0 0 / 0.1); }
-html:not([data-skek-theme='dark'], [data-skek-theme='light']) .bar {
+html:not([data-skek-theme='dark'], [data-skek-theme='light'], [data-skek-theme='ambient']) .bar {
   background-image: linear-gradient(90deg, var(--skek-t-accent), var(--skek-t-accent-2));
   background-position: 0 100%;
   background-size: 100% 2px;
@@ -543,7 +543,7 @@ html[data-skek-theme-base='dark']:not([data-skek-theme='dark']) .kkchat { backgr
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.9), 0 0 2px rgb(0 0 0 / 0.9);
 }
 html[data-skek-theme-base='light'] .tw-top { box-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 0 2px rgb(0 0 0 / 0.1); }
-html:not([data-skek-theme='dark'], [data-skek-theme='light']) .tw-top {
+html:not([data-skek-theme='dark'], [data-skek-theme='light'], [data-skek-theme='ambient']) .tw-top {
   background-image: linear-gradient(90deg, var(--skek-t-accent), var(--skek-t-accent-2));
   background-position: 0 100%;
   background-size: 100% 2px;
@@ -1083,8 +1083,8 @@ html:not([data-skek-theme='dark'], [data-skek-theme='light']) .tw-top {
 .swatch input:checked + .swatch__preview { outline: 2px solid var(--focus); outline-offset: 2px; }
 .swatch input:focus-visible + .swatch__preview { outline: 2px solid var(--text); outline-offset: 2px; }
 .swatch__scene { position: relative; flex: 1 1 0; display: flex; background: var(--skek-t-backdrop, none), var(--skek-t-bg); }
-/* The line under Twitch's top bar. */
-.swatch__scene::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, var(--skek-t-accent), var(--skek-t-accent-2)); }
+/* The line under Twitch's top bar, which Ambient doesn't have. */
+.swatch__scene:not([data-skek-theme='ambient'])::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, var(--skek-t-accent), var(--skek-t-accent-2)); }
 .swatch__panel { flex: 0 0 26%; background: var(--skek-t-base); }
 .swatch__main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 16px 12px 12px; }
 .swatch__text { width: 75%; height: 7px; border-radius: 4px; background: var(--skek-t-text); }

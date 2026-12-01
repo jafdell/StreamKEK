@@ -5,6 +5,10 @@ What's new in each version of StreamKEK, newest first.
 <!-- The settings window shows this file under What's new, so keep its shape: a "## version - date"
      heading, then one "- " line per change, with ** around the part to show in bold. -->
 
+## 1.12.0 - 2026-12-01
+
+- **Ambient theme:** a new black theme that lights the page around the player with the stream's colors, like lights behind a TV. The sidebar, chat and top bar take the colors of the nearest edge of the picture, on Twitch, YouTube and Kick streams. Pick it under Appearance, first under Specials. Theme animations turns the light off.
+
 ## 1.11.1 - 2026-12-01
 
 - **Fixed:** with a light theme, like Cotton Candy, chat in theatre mode, stacked mode and floating chat was hard to read. It's now dark there in every theme, on Twitch, YouTube and Kick streams.

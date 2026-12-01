@@ -16,7 +16,7 @@
 - Stacked mode (Alt+S), theatre mode (Alt+T), picture-in-picture (Alt+P) and audio only (Alt+A).
 - Chat: 7TV, BTTV and FFZ emotes in Twitch chat, blocked and highlighted words, one font size for all three sites' chat, and seeing deleted messages.
 - Favorites from all three sites in one list, with optional go-live notifications.
-- 16 themes that recolor Twitch.
+- 17 themes that recolor Twitch.
 - A tidier Twitch: hide parts of the sidebar, chat and player, keep the sort order you pick, and choose the quality streams start at.
 
 ## Pages

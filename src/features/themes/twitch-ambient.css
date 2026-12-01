@@ -1,0 +1,30 @@
+/* The Ambient theme's light, which twitch-ambient.js draws: two small canvases stretched over the
+   whole window, the newest light fading in over the one before. screen can only make what's under
+   it lighter, so the theme's black panels take the stream's colors while text stays as bright as it
+   was. The script cuts the picture's place out of it, and puts skek-ambient--lit on it while
+   there's a picture to show.
+
+   It's bigger than the window, so the light doesn't die away at the window's edges. It sits over
+   Twitch's page, its top bar (1000), which takes the light too, and its chat in theatre mode
+   (3001). The sidebar's previews (4000) and Twitch's modals (5000) stay above it. */
+#skek-ambient {
+  position: fixed;
+  top: -100px;
+  left: -100px;
+  width: calc(100vw + 200px);
+  height: calc(100vh + 200px);
+  z-index: 3500;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.8s linear;
+}
+#skek-ambient.skek-ambient--lit {
+  opacity: 0.4;
+}
+#skek-ambient canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
