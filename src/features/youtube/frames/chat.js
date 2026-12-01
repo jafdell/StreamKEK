@@ -22,11 +22,15 @@
     },
   };
 
+  // In theatre mode, stacked mode and floating chat, chat is dark in a light theme too; see chat.css.
+  // chat-settings.js marks it on <html>.
+  const shownBase = () => (root.hasAttribute('data-skek-chat-dark') ? 'dark' : root.dataset.skekThemeBase);
+
   function colorFor(name) {
     let hash = 0;
     for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) | 0;
     const color = COLORS[Math.abs(hash) % COLORS.length];
-    return READABLE[root.dataset.skekThemeBase]?.[color] ?? color;
+    return READABLE[shownBase()]?.[color] ?? color;
   }
 
   function paint(repaintAll = false) {
@@ -44,14 +48,17 @@
   // loading, going by its own theme setting.
   let paintedBase = null;
   function followTheme() {
-    const base = root.dataset.skekThemeBase;
+    const base = shownBase();
     if (root.hasAttribute('dark') !== (base === 'dark')) root.toggleAttribute('dark', base === 'dark');
     if (base === paintedBase) return;
     paintedBase = base;
     paint(true);
   }
   followTheme();
-  new MutationObserver(followTheme).observe(root, { attributes: true, attributeFilter: ['dark', 'data-skek-theme-base'] });
+  new MutationObserver(followTheme).observe(root, {
+    attributes: true,
+    attributeFilter: ['dark', 'data-skek-theme-base', 'data-skek-chat-dark'],
+  });
 
   let queued = false;
   function start() {

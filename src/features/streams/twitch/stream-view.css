@@ -193,6 +193,17 @@ html[data-skek-theme='light'] .skek-view {
 .skek-view--full-window:not(.skek-view--controls) .skek-reopen { opacity: 0; }
 .skek-view--full-window.skek-view--chat-hidden .skek-info { padding-right: 56px; }
 
+/* Chat is dark in these modes whichever theme is on, as Twitch's own is in theatre mode. A light
+   theme has Twitch's dark colors there, and view-frames.js tells the frame. */
+html[data-skek-theme-base='light'] .skek-view--full-window .skek-chat {
+  --color-background-base: #18181b;
+  --color-background-interactable-hover: rgba(83, 83, 95, 0.48);
+  --color-border-base: rgba(83, 83, 95, 0.48);
+  --color-text-base: #efeff1;
+  --color-text-alt-2: #d3d3d9;
+  color: var(--color-text-base);
+}
+
 @media (max-width: 900px) {
   .skek-chat { display: none; }
 }
