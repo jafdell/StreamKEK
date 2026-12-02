@@ -410,8 +410,8 @@ html[data-skek-theme='dark'] .ytchat { --yt-muted: #d3d3d9; --yt-input: rgba(83,
 }
 
 /* Kick's chat, on the background src/features/kick/frames/chat.css gives it: Twitch's dark, or a
-   dark theme's. Kick has no light theme, so it stays dark in a light one. */
-.kkchat {
+   dark theme's. In a light theme it's the theme's own, as YouTube's is. */
+html[data-skek-theme-base='dark'] .kkchat {
   --text: #fff;
   --yt-muted: #c9c9d0;
   --yt-input: rgb(255 255 255 / 0.09);
@@ -652,6 +652,28 @@ html:not([data-skek-theme='dark'], [data-skek-theme='light'], [data-skek-theme='
 .skek-card--hover .skek-card__live { visibility: hidden; }
 
 .frame__main { grid-area: main; min-width: 0; background: var(--color-background-body); }
+
+/* The Ambient theme's light, which theme.js draws from the stream's picture and puts first in the
+   drawing: a small picture stretched over all of it, behind its panels. While the drawing says
+   it's lit those go see-through, so the light colors their backgrounds and nothing that's on
+   them, and the top bar's shadow goes, which would be a black line under it. From
+   src/features/themes/twitch-ambient.css. */
+.frame { position: relative; isolation: isolate; }
+.frame__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.8s linear;
+  pointer-events: none;
+}
+.frame__light canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.frame[data-lit] .frame__light { opacity: 1; }
+html[data-skek-theme='ambient'] .frame[data-lit] :is(.tw-top, .tw-side, .frame__main, .frame__chat, .kkchat) {
+  background-color: transparent;
+  transition: background-color 0.8s linear;
+}
+html[data-skek-theme='ambient'] .frame[data-lit] .tw-top { box-shadow: none; }
 
 /* The switch over the drawing that turns the extension off in it. */
 .power {

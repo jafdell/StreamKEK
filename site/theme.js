@@ -1,6 +1,7 @@
 // The home page's script, for what CSS alone can't work: picking a theme, the Theme animations
-// switch, the slider and buttons on floating chat and dragging its window, the emote picker, and
-// chat that keeps moving. The page reads the same without it.
+// switch, the Ambient theme's light in the first drawing, the slider and buttons on floating chat
+// and dragging its window, the emote picker, and chat that keeps moving. The page reads the same
+// without it.
 (() => {
   'use strict';
 
@@ -182,6 +183,151 @@
     }, 1300);
   }
 
+  // The numbers of the Ambient theme's light, from src/features/themes/twitch-ambient.js. Its
+  // light there is 96 points wide over the whole window, about 20 pixels each on a common screen.
+  // A drawing is smaller than a window, so its light gets as many points as keeps them that size,
+  // or it would be sharper here than it is on Twitch.
+  const AMBIENT = {
+    frame: { width: 32, height: 18, edgeX: 3, edgeY: 2 },
+    pointPx: 20,
+    blur: 1.5,
+    opacity: 0.4,
+    far: 0.3,
+    falloffPx: 480,
+    lift: 0.45,
+    black: 0.03,
+    saturation: 1.5,
+  };
+
+  function canvas({ width, height }) {
+    const node = document.createElement('canvas');
+    node.width = width;
+    node.height = height;
+    return [node, node.getContext('2d')];
+  }
+
+  // A stream's picture, very small, with each point brightened by its own amount and its colors
+  // made stronger.
+  function lifted(picture) {
+    const { width, height } = AMBIENT.frame;
+    const [node, context] = canvas(AMBIENT.frame);
+    context.drawImage(picture, 0, 0, width, height);
+    const small = context.getImageData(0, 0, width, height);
+    const { data } = small;
+    for (let i = 0; i < data.length; i += 4) {
+      const brightness = Math.max(data[i], data[i + 1], data[i + 2]) / 255;
+      const gain = brightness < AMBIENT.black ? 0 : brightness ** AMBIENT.lift / brightness;
+      const red = data[i] * gain;
+      const green = data[i + 1] * gain;
+      const blue = data[i + 2] * gain;
+      const grey = (red + green + blue) / 3;
+      data[i] = grey + (red - grey) * AMBIENT.saturation;
+      data[i + 1] = grey + (green - grey) * AMBIENT.saturation;
+      data[i + 2] = grey + (blue - grey) * AMBIENT.saturation;
+    }
+    context.putImageData(small, 0, 0);
+    return node;
+  }
+
+  // The light for an area with the picture at `box` in it: the small picture where the picture
+  // is, its edges and corners stretched out to the area's, darker far from the picture, and all
+  // of it dim on black.
+  function lightAround(small, box, area) {
+    const light = {
+      width: Math.max(8, Math.round(area.width / AMBIENT.pointPx)),
+      height: Math.max(8, Math.round(area.height / AMBIENT.pointPx)),
+    };
+    const [drawn, context] = canvas(light);
+    const scaleX = light.width / area.width;
+    const scaleY = light.height / area.height;
+    const x = (box.left - area.left) * scaleX;
+    const y = (box.top - area.top) * scaleY;
+    const x2 = x + box.width * scaleX;
+    const y2 = y + box.height * scaleY;
+    const { width, height, edgeX, edgeY } = AMBIENT.frame;
+    const columns = [[0, edgeX, 0, x], [0, width, x, x2 - x], [width - edgeX, edgeX, x2, light.width - x2]];
+    const rows = [[0, edgeY, 0, y], [0, height, y, y2 - y], [height - edgeY, edgeY, y2, light.height - y2]];
+    for (const [sourceX, sourceWidth, toX, toWidth] of columns) {
+      for (const [sourceY, sourceHeight, toY, toHeight] of rows) {
+        if (toWidth <= 0 || toHeight <= 0) continue;
+        context.drawImage(small, sourceX, sourceY, sourceWidth, sourceHeight, toX, toY, toWidth, toHeight);
+      }
+    }
+    const dim = (fromX, fromY, toX, toY, atX, atY, atWidth, atHeight) => {
+      if (atWidth <= 0 || atHeight <= 0) return;
+      const gradient = context.createLinearGradient(fromX, fromY, toX, toY);
+      gradient.addColorStop(0, 'rgb(0 0 0 / 0)');
+      gradient.addColorStop(1, `rgb(0 0 0 / ${1 - AMBIENT.far})`);
+      context.fillStyle = gradient;
+      context.fillRect(atX, atY, atWidth, atHeight);
+    };
+    const farX = AMBIENT.falloffPx * scaleX;
+    const farY = AMBIENT.falloffPx * scaleY;
+    dim(x, 0, x - farX, 0, 0, 0, x, light.height);
+    dim(x2, 0, x2 + farX, 0, x2, 0, light.width - x2, light.height);
+    dim(0, y, 0, y - farY, x, 0, x2 - x, y);
+    dim(0, y2, 0, y2 + farY, x, y2, x2 - x, light.height - y2);
+
+    const [shown, shownContext] = canvas(light);
+    shownContext.fillRect(0, 0, light.width, light.height);
+    shownContext.globalAlpha = AMBIENT.opacity;
+    shownContext.filter = `blur(${AMBIENT.blur}px)`;
+    shownContext.drawImage(drawn, 0, 0);
+    return shown;
+  }
+
+  // The Ambient theme's light in the first drawing. The extension draws it from the stream four
+  // times a second, and here it's drawn from the stream's picture whenever that, the theme or the
+  // drawing's size changes. It goes behind the drawing's panels, and styles.css makes those
+  // see-through while the drawing says it's lit, as twitch-ambient.css does on Twitch. Only as in
+  // the extension: with it on, in that theme, with Theme animations on, and not for someone who
+  // asked for less motion.
+  function followLight(frame, power) {
+    const holder = Object.assign(document.createElement('div'), { className: 'frame__light' });
+    frame.prepend(holder);
+    const wanted = () => power.checked
+      && root.dataset.skekTheme === 'ambient'
+      && root.matches("[data-skek-on~='themeAnimations']")
+      && !lessMotion.matches;
+
+    // `gently` fades the new light in over the one before, for another stream.
+    function sync(gently) {
+      const picture = wanted() && [...frame.querySelectorAll('.pic')].find((pic) => pic.offsetWidth);
+      if (!picture) {
+        frame.removeAttribute('data-lit');
+        return;
+      }
+      if (!picture.complete || !picture.naturalWidth) {
+        picture.addEventListener('load', () => sync(gently), { once: true });
+        return;
+      }
+      let light;
+      try {
+        light = lightAround(lifted(picture), picture.getBoundingClientRect(), holder.getBoundingClientRect());
+      } catch {
+        // A browser that won't hand over the picture's colors gets the theme without its light.
+        frame.removeAttribute('data-lit');
+        return;
+      }
+      const before = [...holder.children];
+      const clear = () => before.forEach((old) => old.remove());
+      holder.append(light);
+      if (gently && before.length && frame.hasAttribute('data-lit')) {
+        light.animate({ opacity: [0, 1] }, 500).finished.then(clear, clear);
+      } else {
+        clear();
+      }
+      frame.setAttribute('data-lit', '');
+    }
+
+    // The theme, its switch, the extension's switch and the channels are all inputs, and the
+    // ones that name the theme on <html> have done that by the time this hears of it.
+    document.addEventListener('change', () => sync(true));
+    lessMotion.addEventListener('change', () => sync(false));
+    // Also draws the first one, when the page opens in the theme.
+    new ResizeObserver(() => sync(false)).observe(frame);
+  }
+
   // Switching the extension off in the first drawing shows a Twitch channel, so that one is picked
   // there too. Switched back on, it's the same stream and chat, to compare.
   const power = document.getElementById('skek-on');
@@ -203,6 +349,8 @@
   if (floatAlign && floatMessages) followFloatButtons(floatAlign, floatMessages);
   const floating = document.getElementById('float-window');
   if (floating) makeDraggable(floating);
+  const firstDrawing = document.querySelector('.frame');
+  if (firstDrawing && power) followLight(firstDrawing, power);
   const emotes = document.querySelector('.skek-picker');
   const lines = document.getElementById('lab-lines');
   if (emotes && lines) followEmotes(emotes, lines);

@@ -1,7 +1,7 @@
-/* Each theme's colors, for Twitch's pages, the extension's own pages and YouTube's chat. Whatever
-   has data-skek-theme gets them, so a tile in the settings window's theme picker can show a theme
-   that isn't on. Each place turns them into its own colors: twitch-colors.css on Twitch,
-   extension-pages/page.css and youtube/frames/chat.css.
+/* Each theme's colors, for Twitch's pages, the extension's own pages and YouTube's and Kick's
+   chat. Whatever has data-skek-theme gets them, so a tile in the settings window's theme picker
+   can show a theme that isn't on. Each place turns them into its own colors: twitch-colors.css
+   on Twitch, extension-pages/page.css, youtube/frames/chat.css and kick/frames/chat.css.
 
    bg is the page behind everything, base the panels on it, raised a card on a panel and float a
    popup. accent is a button's color, with on-accent for the text on it: white on a color of
