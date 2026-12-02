@@ -8,6 +8,7 @@ What's new in each version of StreamKEK, newest first.
 ## 1.12.0 - 2026-12-01
 
 - **Ambient theme:** a new black theme that lights the page around the player with the stream's colors, like lights behind a TV. The sidebar, chat and top bar take the colors of the nearest edge of the picture, on Twitch, YouTube and Kick streams. Pick it under Appearance, first under Specials. Theme animations turns the light off.
+- **Kick chat in light themes:** Kick's chat is now light in a light theme, like Cotton Candy or Twitch's own Light, as YouTube's chat is. It stays dark in theatre mode, stacked mode and floating chat.
 
 ## 1.11.1 - 2026-12-01
 

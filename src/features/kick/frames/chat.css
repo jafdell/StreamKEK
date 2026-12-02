@@ -1,6 +1,6 @@
 /* Kick's chat on Twitch's dark background, or on a dark theme's, from its colors in
-   features/themes/palettes.css. Its buttons keep Kick's own colours. Kick has no light theme to
-   switch to, so this stays dark in a light theme. Only applies while framed on Twitch: see chat.js. */
+   features/themes/palettes.css. Its buttons keep Kick's own colours. A light theme is further
+   down. Only applies while framed on Twitch: see chat.js. */
 html[data-skek-kick-chat] { --skek-kick-bg: #18181b; }
 html[data-skek-kick-chat][data-skek-theme-base='dark']:not([data-skek-theme='dark']) { --skek-kick-bg: var(--skek-t-base); }
 html[data-skek-kick-chat] body,
@@ -9,6 +9,85 @@ html[data-skek-kick-chat] .bg-surface-bg-lowest {
   background: var(--skek-kick-bg) !important;
 }
 html[data-skek-kick-chat] #channel-chatroom { --chatroom-font-size: var(--skek-chat-size) !important; }
+
+/* A light theme. Kick has none of its own, so its colors are swapped here. Nearly every grey in
+   its chat comes from one scale, asphaltBlack, running from 50, its text, to 950, its background,
+   and its named colors, like surface-bg-default, point into that scale. So the scale is turned
+   over, from the theme's text color to its background, and the messages, the message box, the
+   emote picker and the menus follow. Not in theatre mode, stacked mode and floating chat, where
+   chat is dark whichever theme is on: streams/frames/chat-settings.js marks that.
+   If Kick renames the scale, what used it goes back to Kick's own light greys. */
+html[data-skek-kick-chat][data-skek-theme-base='light']:not([data-skek-chat-dark]) {
+  --skek-kick-bg: var(--skek-t-base);
+  --skek-kick-text: var(--skek-t-text);
+  /* Kick's green, dark enough to read as text. */
+  --skek-kick-green: #007a00;
+  --edge-color-kick-asphaltBlack-50: var(--skek-kick-text);
+  --edge-color-kick-asphaltBlack-100: color-mix(in oklab, var(--skek-kick-text) 96%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-150: color-mix(in oklab, var(--skek-kick-text) 92%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-200: color-mix(in oklab, var(--skek-kick-text) 88%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-250: color-mix(in oklab, var(--skek-kick-text) 83%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-300: color-mix(in oklab, var(--skek-kick-text) 78%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-350: color-mix(in oklab, var(--skek-kick-text) 72%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-400: color-mix(in oklab, var(--skek-kick-text) 66%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-450: color-mix(in oklab, var(--skek-kick-text) 60%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-500: color-mix(in oklab, var(--skek-kick-text) 53%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-550: color-mix(in oklab, var(--skek-kick-text) 46%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-600: color-mix(in oklab, var(--skek-kick-text) 39%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-650: color-mix(in oklab, var(--skek-kick-text) 32%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-700: color-mix(in oklab, var(--skek-kick-text) 25%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-750: color-mix(in oklab, var(--skek-kick-text) 18%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-800: color-mix(in oklab, var(--skek-kick-text) 13%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-850: color-mix(in oklab, var(--skek-kick-text) 8%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-900: color-mix(in oklab, var(--skek-kick-text) 4%, var(--skek-kick-bg));
+  --edge-color-kick-asphaltBlack-950: var(--skek-kick-bg);
+  /* Its lines, and what's hovered or pressed, are white at some strength. */
+  --edge-color-surface-fg-nontext: rgb(from var(--skek-kick-text) r g b / 0.4);
+  --edge-color-surface-fg-decorative: rgb(from var(--skek-kick-text) r g b / 0.15);
+  --edge-color-state-hovered: rgb(from var(--skek-kick-text) r g b / 0.05);
+  --edge-color-state-pressed: rgb(from var(--skek-kick-text) r g b / 0.1);
+  --edge-color-state-activated: rgb(from var(--skek-kick-text) r g b / 0.1);
+  /* Green text, and the greys that aren't from the scale: timestamps are one. */
+  --edge-color-surface-fg-brand: var(--skek-kick-green);
+  --color-neutral-300: var(--edge-color-kick-asphaltBlack-350);
+  --color-neutral-400: var(--edge-color-kick-asphaltBlack-450);
+  /* These two take their text from the scale, on a background that stays as it was: Kick's
+     green button, and its dark glass over a picture. */
+  --edge-color-brand-fg-default: #090b0f;
+  --edge-color-glass-fg-default: #fff;
+}
+/* What's written with no color of its own is white from <body>. */
+html[data-skek-kick-chat][data-skek-theme-base='light']:not([data-skek-chat-dark]) :is(body, [class~='text-white']) {
+  color: var(--skek-kick-text) !important;
+}
+/* The colors Kick writes out instead of naming. Each is matched by the class that sets it, so a
+   class Kick drops just leaves its part as Kick has it. */
+html[data-skek-kick-chat][data-skek-theme-base='light']:not([data-skek-chat-dark]) :is([class~='text-white/40'], [class~='text-[#9FA6AD]'], [class~='text-[#768087]']) {
+  color: var(--edge-color-kick-asphaltBlack-400) !important;
+}
+html[data-skek-kick-chat][data-skek-theme-base='light']:not([data-skek-chat-dark]) :is([class~='text-kick-voltGreen-150'], [class~='text-[#B8FEA0]']) {
+  color: var(--skek-kick-green) !important;
+}
+@media (hover: hover) {
+  html[data-skek-kick-chat][data-skek-theme-base='light']:not([data-skek-chat-dark]) :is([class~='betterhover:hover:bg-white/10'], [class~='betterhover:hover:bg-[#474f54]'], [class~='betterhover:hover:bg-[#2A2D32]!']):hover,
+  html[data-skek-kick-chat][data-skek-theme-base='light']:not([data-skek-chat-dark]) .group:hover :is([class~='betterhover:group-hover:bg-white/10'], [class~='betterhover:group-hover:bg-[#475054]']) {
+    background-color: rgb(from var(--skek-kick-text) r g b / 0.1) !important;
+  }
+}
+html[data-skek-kick-chat][data-skek-theme-base='light']:not([data-skek-chat-dark]) [class~='active:bg-[#474f54AA]']:active {
+  background-color: rgb(from var(--skek-kick-text) r g b / 0.16) !important;
+}
+/* The message box turns nearly black while it's typed in, with a white line around it. */
+html[data-skek-kick-chat][data-skek-theme-base='light']:not([data-skek-chat-dark]) [class~='focus-within:bg-[#070809]']:focus-within {
+  --tw-ring-color: var(--skek-kick-text) !important;
+  background-color: var(--skek-kick-bg) !important;
+}
+/* A name has the color its chatter picked, made for a dark background, so it's darkened where
+   it's too bright to read: currentColor is the name's own color here. The same for the names of
+   the top gifters over chat, in gold and silver. */
+html[data-skek-kick-chat][data-skek-theme-base='light']:not([data-skek-chat-dark]) :is(#chatroom-messages button[style*='color'], [class~='text-honey-150'], [class~='text-stone-350']) {
+  -webkit-text-fill-color: oklch(from currentColor min(l, 0.55) c h);
+}
 
 /* The stream view has its own Stream Chat heading. */
 html[data-skek-kick-chat] #channel-chatroom > .contents > div:first-child:has(> span.absolute) { display: none !important; }
