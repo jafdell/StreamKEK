@@ -410,8 +410,8 @@ html[data-skek-theme='dark'] .ytchat { --yt-muted: #d3d3d9; --yt-input: rgba(83,
 }
 
 /* Kick's chat, on the background src/features/kick/frames/chat.css gives it: Twitch's dark, or a
-   dark theme's. Kick has no light theme, so it stays dark in a light one. */
-.kkchat {
+   dark theme's. In a light theme it's the theme's own, as YouTube's is. */
+html[data-skek-theme-base='dark'] .kkchat {
   --text: #fff;
   --yt-muted: #c9c9d0;
   --yt-input: rgb(255 255 255 / 0.09);

@@ -220,7 +220,7 @@
       key: 'theme',
       category: 'Appearance',
       label: 'Theme',
-      hint: "Colors Twitch, this window, popups, the stream view and YouTube's chat. Dark and Light are Twitch's own two themes, and this setting takes over from Twitch's Dark Theme switch. Kick's chat stays dark in a light theme.",
+      hint: "Colors Twitch, this window, popups, the stream view and YouTube's and Kick's chat. Dark and Light are Twitch's own two themes, and this setting takes over from Twitch's Dark Theme switch.",
       default: 'dark',
       swatches: true,
       // `base` is which of Twitch's own two themes a theme is built on, and `group` its heading in
