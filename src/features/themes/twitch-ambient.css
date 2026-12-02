@@ -1,30 +1,106 @@
 /* The Ambient theme's light, which twitch-ambient.js draws: two small canvases stretched over the
-   whole window, the newest light fading in over the one before. screen can only make what's under
-   it lighter, so the theme's black panels take the stream's colors while text stays as bright as it
-   was. The script cuts the picture's place out of it, and puts skek-ambient--lit on it while
-   there's a picture to show.
+   whole window, the newest light fading in over the one before. It's behind the page, and the
+   panels around the player go see-through while it's lit, so it colors their backgrounds and
+   nothing that's on them. The script puts skek-ambient--lit on it, and data-skek-lit on <html>,
+   while there's a picture to show.
 
-   It's bigger than the window, so the light doesn't die away at the window's edges. It sits over
-   Twitch's page, its top bar (1000), which takes the light too, and its chat in theatre mode
-   (3001). The sidebar's previews (4000) and Twitch's modals (5000) stay above it. */
-#skek-ambient {
+   It's bigger than the window, so the light doesn't die away at the window's edges. */
+.skek-ambient {
   position: fixed;
   top: -100px;
   left: -100px;
   width: calc(100vw + 200px);
   height: calc(100vh + 200px);
-  z-index: 3500;
+  z-index: -1;
   pointer-events: none;
-  mix-blend-mode: screen;
+}
+.skek-ambient__light {
+  position: absolute;
+  inset: 0;
   opacity: 0;
   transition: opacity 0.8s linear;
 }
-#skek-ambient.skek-ambient--lit {
+.skek-ambient--lit .skek-ambient__light {
   opacity: 0.4;
 }
-#skek-ambient canvas {
+.skek-ambient canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/* Twitch's panels around the player: its top bar, sidebar, chat, on streams and on videos, and
+   the channel's details under the player, with everything that's between them and the page's own
+   background. The player's
+   black goes too, so the bars beside a picture of another shape take the light, and Twitch's
+   picture behind the player, which would show there. !important because Twitch's rule for the
+   sidebar has it, and it writes the black behind the player on the element itself.
+   If Twitch changes one of these, that panel just stays black. */
+html[data-skek-lit] :is(
+  .top-nav__menu,
+  .side-nav,
+  .channel-root,
+  .channel-root__player > div > div,
+  .channel-root__player-background,
+  .channel-root__info,
+  .channel-info-content,
+  .channel-root__right-column,
+  .channel-root__right-column > div,
+  .stream-chat-header,
+  .chat-room,
+  .video-chat__header,
+  .video-player,
+  .video-player__container
+) {
+  background-color: transparent !important;
+}
+html[data-skek-lit] .channel-root__player-background {
+  background-image: none !important;
+}
+
+/* Twitch's top bar casts a dark shadow on the page under it, which would show as a black line
+   between the lit bar and the lit panels. */
+html[data-skek-lit] .top-nav__menu {
+  box-shadow: none !important;
+}
+
+/* Their own color fades out and back as the light comes and goes. Not in theatre mode, where the
+   page is right behind chat and would show through it for that long. Only the panels with a color
+   to fade, and none that Twitch moves with a transition of its own, which this would replace: the
+   details under the player slide that way, and are black anyway. */
+html[data-skek-theme='ambient']:not([data-skek-covered]) :is(.top-nav__menu, .side-nav, .stream-chat-header, .chat-room, .video-chat__header) {
+  transition: background-color 0.8s linear;
+}
+
+/* In theatre mode Twitch lays the player (3000) and chat (3001) over its page, so the light moves
+   up to right under them, with black behind it to cover the page as they did. twitch-effects.js
+   says when. */
+html[data-skek-lit][data-skek-covered='theatre'] #skek-ambient {
+  z-index: 2999;
+  background: #000;
+}
+
+/* The stream view covers Twitch's page, so it has a light of its own inside it, between its
+   background and what's on it. clip-path keeps that inside the view, which nothing else does for
+   something fixed to the window. Its panels go see-through like Twitch's, but not floating chat's
+   window, which has a background of its own. */
+.skek-ambient-window {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: inset(0);
+  pointer-events: none;
+}
+html[data-skek-lit] .skek-view:not(.skek-view--full-window) .skek-info,
+html[data-skek-lit] .skek-view:not(.skek-view--floating) .skek-chat {
+  background: transparent;
+}
+/* Its chat is YouTube's or Kick's own page in a frame, which stops drawing its background when
+   streams/twitch/view-frames.js tells it the light is on. The color-scheme has to be set here and
+   in the site's frames/chat.css, or the browser paints the frame white instead of showing what's
+   behind it. It's set for the whole theme, not only while lit: the frame hears that the light
+   went out a moment after this page does, and would be white for that moment. */
+html[data-skek-theme='ambient'] .skek-chat__frame {
+  color-scheme: light;
 }

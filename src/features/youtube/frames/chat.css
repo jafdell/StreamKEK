@@ -336,25 +336,27 @@ html.skek yt-live-chat-app { min-height: 0 !important; }
 /* Floating chat: streams/frames/chat-settings.js sets this while the window behind the frame draws the background. It
    comes after the rules it overrides. The colour scheme has to be set here and on the frame in
    stream-view.css, or the browser paints the frame white. The message box keeps its own
-   background, so typing stays readable. */
-html.skek[data-skek-transparent] {
+   background, so typing stays readable.
+   data-skek-lit is the same for the Ambient theme's light, which is behind the frame while it's
+   on: only the backgrounds go, and the frame's side of it is in themes/twitch-ambient.css. */
+html.skek:is([data-skek-transparent], [data-skek-lit]) {
   color-scheme: light !important;
   --yt-live-chat-background-color: transparent;
   --yt-live-chat-header-background-color: transparent;
   --yt-live-chat-action-manager-background-color: transparent;
 }
-html.skek[data-skek-transparent],
-html.skek[data-skek-transparent] body,
-html.skek[data-skek-transparent] yt-live-chat-app,
-html.skek[data-skek-transparent] yt-live-chat-renderer,
-html.skek[data-skek-transparent] #contents,
-html.skek[data-skek-transparent] #chat,
-html.skek[data-skek-transparent] #item-offset,
-html.skek[data-skek-transparent] #items,
-html.skek[data-skek-transparent] yt-live-chat-ticker-renderer,
-html.skek[data-skek-transparent] yt-live-chat-viewer-engagement-message-renderer,
+html.skek:is([data-skek-transparent], [data-skek-lit]),
+html.skek:is([data-skek-transparent], [data-skek-lit]) body,
+html.skek:is([data-skek-transparent], [data-skek-lit]) yt-live-chat-app,
+html.skek:is([data-skek-transparent], [data-skek-lit]) yt-live-chat-renderer,
+html.skek:is([data-skek-transparent], [data-skek-lit]) #contents,
+html.skek:is([data-skek-transparent], [data-skek-lit]) #chat,
+html.skek:is([data-skek-transparent], [data-skek-lit]) #item-offset,
+html.skek:is([data-skek-transparent], [data-skek-lit]) #items,
+html.skek:is([data-skek-transparent], [data-skek-lit]) yt-live-chat-ticker-renderer,
+html.skek:is([data-skek-transparent], [data-skek-lit]) yt-live-chat-viewer-engagement-message-renderer,
 html.skek[data-skek-transparent] yt-live-chat-viewer-engagement-message-renderer #card,
-html.skek[data-skek-transparent] yt-live-chat-message-input-renderer {
+html.skek:is([data-skek-transparent], [data-skek-lit]) yt-live-chat-message-input-renderer {
   background: transparent !important;
 }
 /* YouTube's line between the donation chips and the messages, which would show against the video. */
