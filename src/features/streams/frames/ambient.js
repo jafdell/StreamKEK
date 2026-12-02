@@ -44,7 +44,9 @@
       context.drawImage(video, 0, 0, WIDTH, HEIGHT);
       pixels = context.getImageData(0, 0, WIDTH, HEIGHT);
     } catch {
-      // A picture the browser won't hand over. No answer, so the page shows no light.
+      // A picture the browser won't hand over. No answer, so the page shows no light. Nothing
+      // drawn on that canvas can be read after it, so the next picture gets a new one.
+      context = null;
       return;
     }
     const { left, top, width, height } = video.getBoundingClientRect();

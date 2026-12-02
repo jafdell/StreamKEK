@@ -172,3 +172,10 @@ html[data-skek-theme-base]:not([data-skek-theme='dark'], [data-skek-theme='light
   background-size: 100% 2px;
   background-repeat: no-repeat;
 }
+
+/* Twitch's logo is the button color with a white face on it. Ambient's button is nearly white, so
+   there the face takes the color of a button's text, or the logo is one white shape. Twitch draws
+   the face as the second of the logo's two outlines. */
+html[data-skek-theme='ambient'] .tw-animated-glitch-logo polygon:nth-of-type(2) {
+  fill: var(--skek-t-on-accent);
+}

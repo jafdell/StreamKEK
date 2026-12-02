@@ -14,12 +14,14 @@ html[data-skek-kick-chat] #channel-chatroom { --chatroom-font-size: var(--skek-c
 html[data-skek-kick-chat] #channel-chatroom > .contents > div:first-child:has(> span.absolute) { display: none !important; }
 
 /* Floating chat. The color-scheme has to be set here and in stream-view.css, or the browser paints
-   the frame white instead of showing the window's background through it. */
-html[data-skek-kick-chat][data-skek-transparent] { color-scheme: light !important; }
-html[data-skek-kick-chat][data-skek-transparent],
-html[data-skek-kick-chat][data-skek-transparent] body,
-html[data-skek-kick-chat][data-skek-transparent] #channel-chatroom,
-html[data-skek-kick-chat][data-skek-transparent] .bg-surface-bg-lowest {
+   the frame white instead of showing the window's background through it.
+   data-skek-lit is the same for the Ambient theme's light, which is behind the frame while it's
+   on: only the backgrounds go, and the frame's side of it is in themes/twitch-ambient.css. */
+html[data-skek-kick-chat]:is([data-skek-transparent], [data-skek-lit]) { color-scheme: light !important; }
+html[data-skek-kick-chat]:is([data-skek-transparent], [data-skek-lit]),
+html[data-skek-kick-chat]:is([data-skek-transparent], [data-skek-lit]) body,
+html[data-skek-kick-chat]:is([data-skek-transparent], [data-skek-lit]) #channel-chatroom,
+html[data-skek-kick-chat]:is([data-skek-transparent], [data-skek-lit]) .bg-surface-bg-lowest {
   background: transparent !important;
 }
 html[data-skek-kick-chat][data-skek-transparent] #channel-chatroom { text-shadow: 0 0 3px #000, 0 1px 2px #000; }

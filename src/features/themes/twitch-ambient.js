@@ -1,8 +1,10 @@
 // The Ambient theme's light: the colors of the stream, on the page around the player, the way
 // lights behind a TV color the wall. A few times a second it reads the video's picture, very small,
-// and draws it over the whole window with each edge of the picture stretched out to the window's
-// edge, softened until it's only color. twitch-ambient.css lays that over the page. The picture's
-// own place is cut out, so the video is never touched.
+// and draws it as big as the window with each edge of the picture stretched out to the window's
+// edge, softened until it's only color. twitch-ambient.css puts that behind the page and makes the
+// panels around the player see-through while it's lit, which data-skek-lit on <html> says. So the
+// light colors their backgrounds, and everything on them, text, pictures and buttons, stays as it
+// is.
 //
 // Reading the picture is the one thing here that costs something, about 5ms each time, so it's
 // done only four times a second, and the light fades from each reading to the next without a
@@ -10,8 +12,9 @@
 //
 // For Twitch's own player, and a YouTube or Kick stream in the stream view. Those are in a frame,
 // whose picture this page can't read, so streams/frames/ambient.js reads it in there and answers
-// when this asks. Not multi-stream, which has several pictures. The Theme animations setting turns
-// it off, and so does asking your computer for less motion.
+// when this asks. The stream view covers Twitch's page, so it has a light of its own inside it,
+// showing the same thing. Not multi-stream, which has several pictures. The Theme animations
+// setting turns it off, and so does asking your computer for less motion.
 (() => {
   'use strict';
 
@@ -22,6 +25,8 @@
   // The player's frame of a YouTube or Kick stream, in the stream view.
   const FRAME_PLAYER = '#skek-view:not(.skek-multi) .skek-player__frame';
   const LIT = 'skek-ambient--lit';
+  // On <html> while there's light, for twitch-ambient.css.
+  const LIT_PAGE = 'data-skek-lit';
   const SAMPLE_MS = 250;
   // A frame that hasn't answered for this long has no picture, so its light goes out.
   const SILENCE_MS = 1000;
@@ -60,27 +65,33 @@
   // A frame's picture as it arrived.
   let received;
   let receivedContext;
-  // What shows: the last light, and the new one over it. Both are black where there's no light,
-  // which adds nothing to the page under them.
-  let underContext;
-  let over;
-  let overContext;
-  let light;
+  // The two lights, behind Twitch's page and inside the stream view. Each shows the last light with
+  // the new one over it, both black where there's no light.
+  let page;
+  let inView;
+  // What the stream view's light is in, which keeps it inside the view.
+  let viewWindow;
+
+  function canvas({ width, height }, settings) {
+    const node = el('canvas', { width, height });
+    return [node, node.getContext('2d', settings)];
+  }
 
   function build() {
-    const canvas = ({ width, height }, settings) => {
-      const node = el('canvas', { width, height });
-      return [node, node.getContext('2d', settings)];
+    const lamp = (id) => {
+      const [under, underContext] = canvas(LIGHT, { alpha: false });
+      const [over, overContext] = canvas(LIGHT, { alpha: false });
+      const node = el('div', { id, class: 'skek-ambient' }, el('div', { class: 'skek-ambient__light' }, under, over));
+      return { node, underContext, over, overContext, fading: null };
     };
-    let under;
     lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
     [, frameContext] = canvas(FRAME, { willReadFrequently: true });
     [lit, litContext] = canvas(FRAME);
     [drawn, drawnContext] = canvas(LIGHT, { alpha: false });
     [received, receivedContext] = canvas(FRAME);
-    [under, underContext] = canvas(LIGHT, { alpha: false });
-    [over, overContext] = canvas(LIGHT, { alpha: false });
-    light = el('div', { id: 'skek-ambient' }, under, over);
+    page = lamp('skek-ambient');
+    inView = lamp('skek-ambient-view');
+    viewWindow = el('div', { class: 'skek-ambient-window' }, inView.node);
   }
 
   let timer = null;
@@ -91,8 +102,6 @@
   let shown = null;
   // When a frame last answered.
   let answered = 0;
-  let placed = '';
-  let fading = null;
   let moving = false;
 
   function wanted() {
@@ -121,14 +130,18 @@
   // color.
   function mix(image) {
     frameContext.globalAlpha = empty ? 1 : EASE;
+    let picture;
     try {
       frameContext.drawImage(image, 0, 0, FRAME.width, FRAME.height);
+      picture = frameContext.getImageData(0, 0, FRAME.width, FRAME.height);
     } catch {
-      // A picture the browser won't hand over. The light stays as it was.
+      // A picture the browser won't hand over, like a video from another site. Drawing it works,
+      // reading it back is what's refused, and from then on for anything drawn on that canvas. So
+      // the next picture gets a new one.
+      [, frameContext] = canvas(FRAME, { willReadFrequently: true });
       return false;
     }
     empty = false;
-    const picture = frameContext.getImageData(0, 0, FRAME.width, FRAME.height);
     const { data } = picture;
     for (let i = 0; i < data.length; i += 4) {
       const brightness = Math.max(data[i], data[i + 1], data[i + 2]) / 255;
@@ -166,9 +179,9 @@
   }
 
   // Draws the light where the picture is, with its edges and corners stretched out to the
-  // window's, and cuts the picture's place out of what shows.
+  // window's. Both lights are the same size in the same place, so one drawing does for both.
   function draw(source) {
-    const area = light.getBoundingClientRect();
+    const area = page.node.getBoundingClientRect();
     const picture = where(source);
     const { box } = picture;
     // The picture keeps its shape inside the video's box, so a box of another shape has black bars
@@ -180,12 +193,6 @@
     const top = Math.round(box.top + (box.height - pictureHeight) / 2 - area.top);
     const right = Math.round(left + pictureWidth);
     const bottom = Math.round(top + pictureHeight);
-
-    const place = `${area.width},${area.height},${left},${top},${right},${bottom}`;
-    if (place !== placed) {
-      placed = place;
-      light.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${left}px ${top}px, ${right}px ${top}px, ${right}px ${bottom}px, ${left}px ${bottom}px, ${left}px ${top}px)`;
-    }
 
     // The same four numbers in the canvas's own pixels.
     const scaleX = LIGHT.width / area.width;
@@ -217,27 +224,43 @@
   // otherwise it's there at once, for when the player has moved.
   function show(source, gently) {
     draw(source);
-    fading?.cancel();
-    fading = null;
-    if (gently) underContext.drawImage(over, 0, 0);
-    overContext.filter = 'none';
-    overContext.fillRect(0, 0, LIGHT.width, LIGHT.height);
-    overContext.filter = `blur(${LIGHT.blur}px)`;
-    overContext.drawImage(drawn, 0, 0);
-    if (gently) fading = over.animate({ opacity: [0, 1] }, SAMPLE_MS * 0.9);
+    for (const lamp of source.frame ? [page, inView] : [page]) {
+      lamp.fading?.cancel();
+      lamp.fading = null;
+      if (gently) lamp.underContext.drawImage(lamp.over, 0, 0);
+      lamp.overContext.filter = 'none';
+      lamp.overContext.fillRect(0, 0, LIGHT.width, LIGHT.height);
+      lamp.overContext.filter = `blur(${LIGHT.blur}px)`;
+      lamp.overContext.drawImage(drawn, 0, 0);
+      if (gently) lamp.fading = lamp.over.animate({ opacity: [0, 1] }, SAMPLE_MS * 0.9);
+    }
+  }
+
+  function light(on) {
+    page.node.classList.toggle(LIT, on);
+    inView.node.classList.toggle(LIT, on);
+    if (root.hasAttribute(LIT_PAGE) === on) return;
+    root.toggleAttribute(LIT_PAGE, on);
+    // The stream view's chat is another site's page in a frame, which has to be told to stop
+    // drawing its own background.
+    skek.streams.syncChatFrame();
   }
 
   // A new picture from `source`, as a video or a canvas, and whether to light the page with it yet.
   function reading(source, image, lighting) {
     const first = empty;
-    if (!mix(image)) return;
+    // No picture, so no light: the one before may be another stream's.
+    if (!mix(image)) {
+      dark();
+      return;
+    }
     shown = source;
     show(source, !first);
-    light.classList.toggle(LIT, lighting);
+    light(lighting);
   }
 
   function dark() {
-    light.classList.remove(LIT);
+    light(false);
     // The next picture is another scene, or another channel.
     empty = true;
     shown = null;
@@ -245,10 +268,12 @@
 
   function tick() {
     // It fades in, so it's on the page, unlit, one reading before it's lit.
-    const onPage = light.isConnected;
-    if (!onPage) document.body.append(light);
+    const onPage = page.node.isConnected;
+    if (!onPage) document.body.append(page.node);
     const frame = playerFrame();
     if (frame) {
+      const view = frame.closest('#skek-view');
+      if (viewWindow.parentNode !== view) view.prepend(viewWindow);
       // Until the site's page has loaded in it, a frame holds a blank page of Twitch's own, which
       // this page can see into, and a message for the site would be refused there with an error.
       // The answer comes to hear().
@@ -273,7 +298,7 @@
     if (!sizes.every((size) => Number.isFinite(size) && size > 0)) return;
     if (!Number.isFinite(box.left) || !Number.isFinite(box.top)) return;
     if (!Number.isInteger(pixels.width) || !Number.isInteger(pixels.height) || pixels.width > MOST_PIXELS || pixels.height > MOST_PIXELS) return;
-    if (pixels.data?.length !== pixels.width * pixels.height * 4) return;
+    if (!ArrayBuffer.isView(pixels.data) || pixels.data.length !== pixels.width * pixels.height * 4) return;
     answered = performance.now();
     received.width = pixels.width;
     received.height = pixels.height;
@@ -305,9 +330,9 @@
     }
     clearInterval(timer);
     timer = null;
-    placed = '';
     dark();
-    light.remove();
+    page.node.remove();
+    viewWindow.remove();
   }
 
   onBodyReady(() => {
@@ -317,6 +342,13 @@
     new MutationObserver(sync).observe(root, { attributeFilter: ['data-skek-theme', 'data-skek-on'] });
     lessMotion.addEventListener('change', sync);
     addEventListener('message', hear);
+    // In fullscreen twitch-effects.js stops saying the page is in theatre mode, at once, so the
+    // light is no longer over the page under chat. It goes out now, not at the next reading, or
+    // that page would show through the see-through panels until then, as it would at the start of
+    // floating chat.
+    document.addEventListener('fullscreenchange', () => {
+      if (timer !== null && document.fullscreenElement) dark();
+    });
     document.addEventListener('scroll', follow, { capture: true, passive: true });
     addEventListener('resize', follow);
   });
