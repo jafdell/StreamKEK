@@ -59,12 +59,23 @@
 
   // In floating chat the window draws the background, so the frame has to stop drawing its own.
   // The frame also lines up its messages and draws their backgrounds, as the window's switches say.
-  // In theatre mode, stacked mode and floating chat, chat is dark whichever theme is on.
+  // In theatre mode, stacked mode and floating chat, chat is dark whichever theme is on. And while
+  // the Ambient theme's light is on, which themes/twitch-ambient.js marks on <html>, the frame lets
+  // it show through.
   function syncChatFrame() {
     const { view } = state;
     const chatFrame = view?.refs.chat.querySelector('iframe');
-    chatFrame?.contentWindow.postMessage(
-      { skekChatTransparent: view.layout === 'floating', skekChatDark: !!view.layout, skekChatFloat: skek.floatingWindow.look() },
+    // Until the site's page has loaded in it, a frame holds a blank page of Twitch's own, which
+    // this page can see into, and a message for the site would be refused there with an error.
+    // This runs again when it has loaded.
+    if (!chatFrame || chatFrame.contentDocument) return;
+    chatFrame.contentWindow?.postMessage(
+      {
+        skekChatTransparent: view.layout === 'floating',
+        skekChatDark: !!view.layout,
+        skekChatFloat: skek.floatingWindow.look(),
+        skekChatLit: document.documentElement.hasAttribute('data-skek-lit'),
+      },
       new URL(chatFrame.src).origin,
     );
   }
