@@ -1112,6 +1112,26 @@ html[data-skek-theme='ambient'] .frame[data-lit] .tw-top { box-shadow: none; }
 .swatch__text { width: 75%; height: 7px; border-radius: 4px; background: var(--skek-t-text); }
 .swatch__text--link { width: 45%; background: var(--skek-t-link); }
 .swatch__button { align-self: flex-end; width: 40px; max-width: 100%; height: 14px; margin-top: auto; border-radius: 9000px; background: var(--skek-t-accent); }
+/* Ambient has no colors of its own to show, so its picture has a small stream in it instead, with
+   its colors on what's around it, drifting slowly as a stream's do. The button moves up beside
+   the link to make room. */
+.swatch__scene[data-skek-theme='ambient'] .swatch__main { gap: 8px; padding-top: 12px; }
+.swatch__scene[data-skek-theme='ambient'] .swatch__main::before {
+  content: '';
+  flex: 0 0 auto;
+  align-self: flex-start;
+  height: 28px;
+  aspect-ratio: 16 / 9;
+  border-radius: 2px;
+  background: linear-gradient(165deg, #5b3df5, #ff4f8b 50%, #ffb13d);
+  box-shadow: 0 0 9px 2px rgb(255 80 140 / 0.55), -24px -3px 32px 12px rgb(100 70 255 / 0.6), 24px 14px 36px 12px rgb(255 150 60 / 0.55);
+  animation: swatch-ambient 10s ease-in-out infinite alternate;
+}
+.swatch__scene[data-skek-theme='ambient'] .swatch__button { margin-top: -13px; }
+@keyframes swatch-ambient {
+  from { filter: hue-rotate(-30deg); }
+  to { filter: hue-rotate(60deg); }
+}
 .swatch__name { font-size: 14px; font-weight: 600; text-align: center; }
 .swatch input:checked ~ .swatch__name { color: var(--accent); }
 
