@@ -27,6 +27,17 @@ html[data-skek-on~='hideChatPinned'] .community-highlight:has(.pinned-chat__high
   display: none !important;
 }
 
+/* Twitch's own card around them stays, an empty strip over the top of chat that Twitch paints in
+   chat's color for a few seconds. It cuts off the first message in every theme, and is a dark
+   bar where chat is see-through, as in the Ambient theme. So it goes too when nothing in it
+   shows: one or two cards, each of a kind that's hidden. With more cards, or one of a kind that
+   still shows, it stays. */
+html[data-skek-on~='hideChatDrops'] .community-highlight-stack__card:not(:has(> .tw-transition-group > .tw-transition:nth-child(3))):has(> .tw-transition-group > .tw-transition:first-child > .community-highlight [class*='dropsHighlight']):has(> .tw-transition-group > .tw-transition:last-child > .community-highlight [class*='dropsHighlight']),
+html[data-skek-on~='hideChatPinned'] .community-highlight-stack__card:not(:has(> .tw-transition-group > .tw-transition:nth-child(3))):has(> .tw-transition-group > .tw-transition:first-child > .community-highlight .pinned-chat__highlight-card):has(> .tw-transition-group > .tw-transition:last-child > .community-highlight .pinned-chat__highlight-card),
+html[data-skek-on~='hideChatDrops'][data-skek-on~='hideChatPinned'] .community-highlight-stack__card:not(:has(> .tw-transition-group > .tw-transition:nth-child(3))):has(> .tw-transition-group > .tw-transition:first-child > .community-highlight :is([class*='dropsHighlight'], .pinned-chat__highlight-card)):has(> .tw-transition-group > .tw-transition:last-child > .community-highlight :is([class*='dropsHighlight'], .pinned-chat__highlight-card)) {
+  display: none !important;
+}
+
 /* The empty card Twitch draws behind the front one when there are several. */
 html[data-skek-on~='hideChatDrops'] .community-highlight-stack__backlog-card,
 html[data-skek-on~='hideChatPinned'] .community-highlight-stack__backlog-card {
