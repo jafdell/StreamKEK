@@ -2,7 +2,7 @@
 
 Bugs and feature requests go in issues. To send a change: fork the repo, make a branch, make your change, run `node --test` (you'll need Node), walk the relevant part of [TESTING.md](TESTING.md), and open a pull request saying what you tried. Start its title with a verb that says what changed, and fill in the template.
 
-By opening a pull request, you agree that your contribution is licensed under the project's [LICENSE](LICENSE), and that the owner may also use and license it under other terms, including in paid features.
+Your first pull request gets a comment asking you to sign the [Contributor License Agreement](CLA.md), which you do by replying with one sentence. You keep the copyright to your work, and you only sign once.
 
 ## How it fits together
 
@@ -48,6 +48,7 @@ Features are in `src/features/`. `chat/`, `player/` and `sidebar/` match the set
 | Dragging a channel from the sidebar | `streams/twitch/sidebar-drag.js`, which Favorites and multi-stream each register a drop target with |
 | Multi-stream | `streams/twitch/multi-view.js` and `.css`, with its sizes and address in `multi-layout.js`, and `routes.js` for going in and out of it. `streams/frames/audio.js` mutes the frames. It's a view of its own, not a mode of the stream view, and its frames never move in the page, since that would reload them. Twitch's streams there use Twitch's embedded player and chat, through its entry in `sites.js` |
 | Tests | `tests/`, and `TESTING.md` for what to check by hand |
+| The agreement contributors sign | `CLA.md`, and `.github/cla/check.mjs`, which asks for a signature on each pull request and says at its top how it works. `.github/workflows/cla.yml` runs it. Raise `VERSION` there with the version in `CLA.md` |
 
 ## Development setup
 

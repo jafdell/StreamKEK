@@ -14,6 +14,12 @@ html[data-skek-on~='hideChatHypeTrain'] [class*='hypeTrainBanner']:not(:has([ari
   display: none !important;
 }
 
+/* Twitch's newer banner sits in a box of its own, with no class that names it. Only its labels
+   say what it is, and those are translated, so this one works with Twitch in English only. */
+html[data-skek-on~='hideChatHypeTrain'] .sticky-community-highlight:has([aria-label*='Hype Train']):not(:has([aria-label*='Kappa'])) {
+  display: none !important;
+}
+
 /* Drops and pinned messages are cards in one stack, where Twitch hides all but the front card.
    So hiding the front card also has to show the next one, or both would be gone. These only
    need to beat Twitch's rule, and must lose to the hide rules below when both are on. */

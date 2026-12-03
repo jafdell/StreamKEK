@@ -1,0 +1,41 @@
+# Asks everyone whose work is in a pull request to sign CLA.md. .github/cla/check.mjs does the work
+# and says how.
+#
+# pull_request_target runs this file and check.mjs as they are on main, with write access, also
+# for a pull request from a fork. That's safe only because nothing here checks out or runs the
+# pull request's own code. Keep it that way.
+name: CLA
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, closed]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: cla-${{ github.event.pull_request.number || github.event.issue.number }}
+
+jobs:
+  check:
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      (github.event.issue.pull_request &&
+        (github.event.comment.body == 'recheck' || contains(github.event.comment.body, 'I hereby sign the CLA')))
+    runs-on: ubuntu-latest
+    steps:
+      # main's copy of the check, never the pull request's.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github/cla
+          persist-credentials: false
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const { run } = await import(`${process.env.GITHUB_WORKSPACE}/.github/cla/check.mjs`);
+            await run({ github, context });
