@@ -94,6 +94,24 @@ html.framed body { width: 100%; height: 100%; }
   .category-link--news::after { animation: none; }
 }
 
+/* Appearance while the note under the theme picker is showing, which can be far down the page: the
+   same amber, at the end of its row. Clicking the row goes to the note. */
+.category-link--warning::after {
+  content: '!';
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  border-radius: 9000px;
+  background: #ffb31a;
+  color: #000;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 /* Lines up with the icon above it, and stays quieter than anything you can click. */
 .version { flex: 0 0 auto; margin: 10px 0 0; padding: 0 10px; color: var(--muted); font-size: 12px; line-height: 1; opacity: 0.7; }
 /* It leads to What's new, once there is one. */
@@ -251,6 +269,23 @@ a.setting:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px;
   .swatch__preview { transition: none; }
   .swatch__scene[data-skek-theme='ambient'] .swatch__main::before { animation: none; }
 }
+/* Under the picker, while your computer's setting for less motion keeps the chosen theme still. A
+   warning's amber in every theme, so it stands out from the theme's own colors, and nothing in it
+   moves, since less motion is what was asked for. */
+.still-note {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #ffb31a;
+  border-radius: 8px;
+  background: color-mix(in srgb, #ffb31a 14%, var(--bg));
+  color: var(--text);
+  scroll-margin: 68px 0 12px;
+}
+.still-note svg { flex: 0 0 auto; margin-top: 1px; color: #ffb31a; }
+[data-skek-theme-base='light'] .still-note { border-color: #b36b00; }
+[data-skek-theme-base='light'] .still-note svg { color: #b36b00; }
 
 .dropdown { position: relative; flex: 0 0 auto; }
 .dropdown::after {

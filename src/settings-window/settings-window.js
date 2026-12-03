@@ -76,6 +76,7 @@
 
   // Only ever fed into innerHTML from these constants.
   const LINK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 4h6v6h-2V7.4l-7.3 7.3-1.4-1.4L16.6 6H14V4ZM5 6h5v2H6v10h10v-4h2v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/></svg>';
+  const WARNING_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a1 1 0 0 1 .87.5l9 16A1 1 0 0 1 21 21H3a1 1 0 0 1-.87-1.5l9-16A1 1 0 0 1 12 3Zm-1 7v5h2v-5h-2Zm0 6.5v2h2v-2h-2Z"/></svg>';
   const CATEGORY_ICONS = {
     Backup: '<path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3 1.4 1.4L12 17.4l-5.7-5.7 1.4-1.4 3.3 3.3V4a1 1 0 0 1 1-1ZM4 19h16v2H4v-2Z"/>',
     Appearance: '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 2v14a7 7 0 0 1 0-14Z"/>',
@@ -115,6 +116,15 @@
   // The toolbar popup opens a tab here to restore a backup.
   const askedCategory = decodeURIComponent(location.hash.slice(1));
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const THEME = SETTINGS.find((setting) => setting.key === 'theme');
+  // The picker's groups whose themes move, which your computer's setting for less motion stops.
+  const MOVING_GROUPS = ['Seasons', 'Specials'];
+  // Where that setting is, to finish the note under the picker with.
+  const MOTION_SETTING = {
+    Windows: 'To change that, turn on Animation effects in Windows Settings, under Accessibility, then Visual effects.',
+    macOS: 'To change that, turn off Reduce motion in System Settings, under Accessibility.',
+  };
+  const MOTION_SETTING_ELSEWHERE = "To change that, turn animations back on in your computer's accessibility settings.";
   // A category counts as reached this far before its heading touches the top: by then it has
   // pushed the heading before it half out, and nearly everything showing belongs to it.
   const REACHED_PX = 28;
@@ -250,7 +260,39 @@
     }
 
     row.append(cardText(setting), picker);
+    if (setting.key === 'theme') row.append(stillNote);
     return row;
+  }
+
+  // Under the theme picker while your computer is set to show less motion and the chosen theme is
+  // one that moves. The theme is then still, and Ambient plain black, which looks broken with
+  // nothing to say why. Not with Theme animations off, which you chose yourself.
+  const stillNote = document.createElement('p');
+  stillNote.className = 'still-note';
+  stillNote.setAttribute('role', 'status');
+  stillNote.hidden = true;
+  stillNote.innerHTML = WARNING_ICON;
+  const stillNoteText = stillNote.appendChild(document.createElement('span'));
+  const chosen = { theme: settingDefaults.theme, animations: settingDefaults.themeAnimations };
+  // Whether the note brings itself into view when it appears: once the window has opened.
+  let scrollToNote = false;
+
+  function drawStillNote() {
+    const theme = THEME.choices.find((choice) => choice.value === chosen.theme);
+    const still = reducedMotion.matches && chosen.animations && MOVING_GROUPS.includes(theme?.group);
+    const appeared = still && stillNote.hidden;
+    stillNote.hidden = !still;
+    // The picker's category is marked in the list too, which shows wherever the page is scrolled
+    // to, as it is when the window opens with the note far down it.
+    const link = [...categoryLinks.children].find((each) => each.dataset.category === THEME.category);
+    link?.classList.toggle('category-link--warning', still);
+    if (!still) return;
+    const what = theme.value === 'ambient' ? "Ambient stays black instead of taking the stream's colors" : `${theme.label} stays still`;
+    const how = MOTION_SETTING[navigator.userAgentData?.platform] ?? MOTION_SETTING_ELSEWHERE;
+    stillNoteText.textContent = `Your computer is set to show less motion, so ${what}. ${how}`;
+    // Picking a theme near the bottom of the window can leave the note under its edge. Not when
+    // the window opens, which would move the page before you've touched it.
+    if (appeared && scrollToNote) stillNote.scrollIntoView({ block: 'nearest' });
   }
 
   function switchRow(setting, on) {
@@ -574,6 +616,9 @@
       filterItems();
     }
     scrollToCategory(category, !reducedMotion.matches);
+    // A category marked with a warning leads to the warning. That scroll was at once, since the
+    // note only shows with less motion.
+    if (category === THEME.category && !stillNote.hidden) stillNote.scrollIntoView({ block: 'nearest' });
   }
 
   // While searching, leaves only the items with all the typed words in their label, hint or
@@ -636,6 +681,9 @@
       const change = changes[dropdown.dataset.key];
       if (change) dropdown.value = change.newValue ?? settingDefaults[dropdown.dataset.key];
     }
+    if (changes.theme) chosen.theme = changes.theme.newValue ?? settingDefaults.theme;
+    if (changes.themeAnimations) chosen.animations = changes.themeAnimations.newValue ?? settingDefaults.themeAnimations;
+    if (changes.theme || changes.themeAnimations) drawStillNote();
     // Opened in the other place this window can be, or an update while it's open.
     if (changes.whatsNewVersion) news.version = changes.whatsNewVersion.newValue ?? null;
     if (changes.whatsNewSeen) news.seen = changes.whatsNewSeen.newValue ?? null;
@@ -649,6 +697,11 @@
     categoryLinks.append(...settingCategories.map(categoryLink), divider, ...siteCategories.map(categoryLink));
     // Rows are built with their saved state, so switches don't slide on every open.
     groups.append(...categories.map((category) => categoryGroup(category, saved)));
+    chosen.theme = saved.theme;
+    chosen.animations = saved.themeAnimations;
+    drawStillNote();
+    scrollToNote = true;
+    reducedMotion.addEventListener('change', drawStillNote);
     feedbackLink.append(...BOTTOM_CATEGORIES.map(categoryLink));
     // What's new comes last, since it grows with every version and would bury what's after it. It
     // isn't there at all without the file.
