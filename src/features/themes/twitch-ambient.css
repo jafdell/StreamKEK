@@ -59,6 +59,14 @@ html[data-skek-lit] .channel-root__player-background {
   background-image: none !important;
 }
 
+/* Behind those panels Twitch colors the page with the channel's own color, white for one channel
+   and red for another, and fades it in and out, starting 0.3s late. So when the light came on,
+   that color showed through the see-through panels for half a second, under the player and behind
+   chat. Without the fade it's gone the moment they're see-through. */
+html[data-skek-theme='ambient'] .channel-root {
+  transition: none;
+}
+
 /* Twitch's top bar casts a dark shadow on the page under it, which would show as a black line
    between the lit bar and the lit panels. */
 html[data-skek-lit] .top-nav__menu {
