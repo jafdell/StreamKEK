@@ -5,6 +5,12 @@ What's new in each version of StreamKEK, newest first.
 <!-- The settings window shows this file under What's new, so keep its shape: a "## version - date"
      heading, then one "- " line per change, with ** around the part to show in bold. -->
 
+## 1.12.1 - 2026-12-03
+
+- **Less motion:** when your computer is set to show less motion, the Seasons and Specials themes stay still and Ambient stays black. This window now says so under the theme picker, and where to change it.
+- **Fixed:** Hide Hype Train now also hides Twitch's new banner that says a Hype Train is incoming.
+- **Fixed:** in the Ambient theme, the channel's own color no longer flashes under the player and behind chat when a stream opens.
+
 ## 1.12.0 - 2026-12-02
 
 - **Ambient theme:** a new black theme that lights the page around the player with the stream's colors, like lights behind a TV. The sidebar, chat and top bar take the colors of the nearest edge of the picture, on Twitch, YouTube and Kick streams. Pick it under Appearance, first under Specials. Theme animations turns the light off.
