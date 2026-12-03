@@ -4,6 +4,11 @@
 # pull_request_target runs this file and check.mjs as they are on main, with write access, also
 # for a pull request from a fork. That's safe only because nothing here checks out or runs the
 # pull request's own code. Keep it that way.
+#
+# GitHub blocks pull_request_target on public repositories unless a policy allows it. This
+# repository's policy, "Allow the CLA check" under Settings > Actions > Policies, allows it and
+# issue_comment for this file only, by its path. So moving or renaming this file, or starting it
+# from another event, stops it until the policy is changed to match.
 name: CLA
 
 on:
