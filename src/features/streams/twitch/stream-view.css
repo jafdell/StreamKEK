@@ -34,7 +34,10 @@ html[data-skek-theme='light'] .skek-view {
 
 .skek-main { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 
-.skek-player { flex: 1 1 auto; min-height: 0; background: #000; }
+/* As wide as the view and 16:9, with the height limit Twitch's own player has. Filling the view's
+   height instead left black bars above and below the video in a tall window. Theatre, stacked and
+   floating chat fill the window, further down. */
+.skek-player { flex: 0 0 auto; aspect-ratio: 16 / 9; max-height: calc(100vh - 16rem); background: #000; }
 .skek-player__frame { display: block; width: 100%; height: 100%; border: 0; }
 
 .skek-offline {
@@ -165,6 +168,7 @@ html[data-skek-theme='light'] .skek-view {
    The info bar sits over the video, so it's light on dark whichever theme is on. */
 
 .skek-view--full-window { z-index: 2000; background: #000; }
+.skek-view--full-window .skek-player { flex: 1 1 auto; min-height: 0; aspect-ratio: auto; max-height: none; }
 .skek-view--full-window .skek-info {
   --color-background-interactable-hover: rgba(255, 255, 255, 0.18);
   --color-border-base: rgba(255, 255, 255, 0.3);
