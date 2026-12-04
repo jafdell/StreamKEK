@@ -10,6 +10,19 @@
   const root = document.documentElement;
   root.toggleAttribute('data-skek-kick-watch', true);
 
+  // Kick loads an analytics script, Datazoom, before it starts its player. When a blocker stops that
+  // script, as Brave's does, Kick asks for it again, finds the tag that already failed, and waits
+  // four seconds for it before giving up. Without the tag it makes a new one, which fails at once,
+  // and the stream starts. Nothing happens when the script loads. Script errors don't bubble, hence
+  // the capture.
+  document.addEventListener(
+    'error',
+    ({ target }) => {
+      if (target instanceof HTMLScriptElement && target.src.includes('/datazoom/')) target.remove();
+    },
+    true,
+  );
+
   // watch-start.js runs in the page itself, where it can't reach storage. It waits for the quality,
   // so the volume goes first. Streams already playing in other tabs keep their own volume.
   const setQuality = (quality) => {

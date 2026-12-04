@@ -38,7 +38,7 @@
         el(
           'div',
           { class: 'skek-main', on: { mousemove: showOverlay } },
-          // What fills the view before any scrolling: the player with the info bar under it.
+          // The player with the info bar under it, which fill the view in theatre, stacked and floating chat.
           el(
             'div',
             { class: 'skek-screen' },

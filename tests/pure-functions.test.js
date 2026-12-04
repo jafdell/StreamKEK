@@ -820,7 +820,7 @@ function reducesPage(path, ancestorOrigins) {
   vm.runInNewContext(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'), {
     location: { ancestorOrigins },
     window: { top: {} },
-    document: { documentElement: root },
+    document: { documentElement: root, addEventListener() {} },
     skek: { settingDefaults: {} },
     chrome: { storage: { local: { get: async () => ({}) }, onChanged: { addListener() {} } } },
     MutationObserver: class {

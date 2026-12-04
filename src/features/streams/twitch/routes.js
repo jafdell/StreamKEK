@@ -75,9 +75,11 @@
     syncWithUrl();
   }
 
-  // Twitch's router doesn't see pushState by itself, but it does follow popstate.
+  // Twitch's router doesn't see pushState by itself, but it does follow popstate. Twitch keeps
+  // which view of a channel to show in the entry's state, so a copy of this page's would open the
+  // channel's Home, with the stream in the picture at its top, from any page that was on Home.
   function openTwitchChannel(channel) {
-    history.pushState(stateWithRoute(null), '', `/${channel.login}`);
+    history.pushState({ ...stateWithRoute(null), usr: { channelView: 'Watch' } }, '', `/${channel.login}`);
     dispatchEvent(new PopStateEvent('popstate'));
   }
 
