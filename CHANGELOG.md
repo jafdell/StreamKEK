@@ -5,6 +5,13 @@ What's new in each version of StreamKEK, newest first.
 <!-- The settings window shows this file under What's new, so keep its shape: a "## version - date"
      heading, then one "- " line per change, with ** around the part to show in bold. -->
 
+## 1.12.2 - 2026-12-04
+
+- **Bigger YouTube and Kick player:** the player is now as wide as the page and sized like Twitch's, so a tall window no longer leaves black bars above and below the video.
+- **Faster:** Kick streams no longer wait four seconds before starting when a blocker, like Brave's, stops Kick's analytics.
+- **Fixed:** on the Following page, the YouTube and Kick sections could make the whole page change width about three times a second, at some window sizes.
+- **Fixed:** clicking a channel under Favorites now opens its stream, not its Home page, after you've been on a channel's Home page.
+
 ## 1.12.1 - 2026-12-03
 
 - **Less motion:** when your computer is set to show less motion, the Seasons and Specials themes stay still and Ambient stays black. This window now says so under the theme picker, and where to change it.

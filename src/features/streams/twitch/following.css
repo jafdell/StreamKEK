@@ -80,7 +80,7 @@ html.skek-site-tab-open .skek-following-tab--active a::after {
 .skek-inline__title { line-height: 20px; margin-bottom: 7px; }
 .skek-inline__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, var(--skek-card-width, minmax(280px, 1fr)));
+  grid-template-columns: var(--skek-columns, repeat(auto-fill, minmax(280px, 1fr)));
   gap: 16px 10px;
 }
 

@@ -1,14 +1,16 @@
 /* The About section under a stream in the stream view, built by view-about.js to look like the one
    under Twitch's own streams. */
 
-/* The player and the info bar fill the view as they did without it, and scrolling shows the rest.
-   With no scrollbar, like Twitch's page, so the video keeps its full width. */
-.skek-screen { flex: 0 0 100%; min-height: 0; display: flex; flex-direction: column; }
+/* The player and the info bar are as high as the player's shape makes them, in stream-view.css.
+   What's left of the view shows the start of this section, as on Twitch's page, and scrolling
+   shows the rest. With no scrollbar, like Twitch's page, so the video keeps its full width. */
+.skek-screen { flex: 0 0 auto; display: flex; flex-direction: column; }
 .skek-view--about .skek-main { overflow-y: auto; scrollbar-width: none; }
 
 .skek-about { display: none; flex: 0 0 auto; padding: 4px 16px 32px; }
 .skek-view--about .skek-about { display: block; }
-/* Theatre, stacked and floating chat show only the stream and chat. */
+/* Theatre, stacked and floating chat show only the stream and chat, which fill the view. */
+.skek-view--full-window .skek-screen { flex: 0 0 100%; min-height: 0; }
 .skek-view--full-window .skek-main { overflow: hidden; }
 .skek-view--full-window .skek-about { display: none; }
 

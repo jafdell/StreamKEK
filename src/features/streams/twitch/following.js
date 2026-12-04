@@ -13,6 +13,8 @@
     ownChannels: () => state.bySite[platform].own,
   }));
   const PAGES_WITH_SITE_SECTIONS = ['/directory/following', '/directory/following/live'];
+  // Between two cards in a row, on Twitch's page and in .skek-inline__grid.
+  const CARD_GAP = 10;
 
   const lastPanelRender = {};
   const lastInlineRender = {};
@@ -153,17 +155,22 @@
       content.prepend(sectionEl);
     }
 
-    // Same card width as Twitch's, which depends on the window size. A card can be there with no
-    // width, when another extension hides the channel, so this takes the first one that shows.
-    let width = '';
+    // As many cards in a row as Twitch has, which depends on the window size. A card can be there
+    // with no width, when another extension hides the channel, so this takes the first one that shows.
+    // Only the count is copied, not the card's width in pixels: this runs a moment after the page
+    // changes, so a copied width could make the page just long enough to scroll, the scrollbar made
+    // Twitch's cards narrower, the narrower copy made the page fit again, and so on, forever.
+    let columns = '';
+    const sectionWidth = sectionEl.getBoundingClientRect().width;
     for (const card of content.querySelectorAll('article [data-a-target="preview-card-image-link"]')) {
-      const cardWidth = Math.round(card.getBoundingClientRect().width);
+      const cardWidth = card.getBoundingClientRect().width;
       if (!cardWidth) continue;
-      width = `${cardWidth}px`;
+      const count = Math.round((sectionWidth + CARD_GAP) / (cardWidth + CARD_GAP));
+      if (count >= 1) columns = `repeat(${count}, minmax(0, 1fr))`;
       break;
     }
-    if (sectionEl.style.getPropertyValue('--skek-card-width') !== width) {
-      sectionEl.style.setProperty('--skek-card-width', width);
+    if (sectionEl.style.getPropertyValue('--skek-columns') !== columns) {
+      sectionEl.style.setProperty('--skek-columns', columns);
     }
   }
 
