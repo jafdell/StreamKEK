@@ -160,8 +160,14 @@
     shared.openView(id);
   }
 
+  // What a stream's card links to: its address here on Twitch, so a ctrl or middle click opens the
+  // stream view in a new tab. The view's own button goes to the stream on its site.
+  function viewHref(channel, videoId = null) {
+    return platformOf(channel) === 'twitch' ? siteOf(channel).streamUrl(channel) : `/${routeFor(channel, videoId)}`;
+  }
+
   function openOnPlainClick(event, channelId, videoId = null) {
-    // Let ctrl/middle click open the stream on YouTube or Kick as a normal link.
+    // Let ctrl/middle click open the card's link as usual, which viewHref says.
     if (!isPlainClick(event)) return;
     event.preventDefault();
     shared.hideTip();
@@ -190,6 +196,7 @@
     syncWithUrl,
     stateWithRoute,
     forgetRouteVideo,
+    viewHref,
     openOnPlainClick,
     handlePopState,
     openTwitchChannel,

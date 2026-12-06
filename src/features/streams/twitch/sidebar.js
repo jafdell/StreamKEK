@@ -92,7 +92,7 @@
       {
         class: `skek-card${openIds().includes(channel.id) ? ' skek-card--active' : ''}`,
         'data-skek-channel': channel.id,
-        href: siteOf(channel).streamUrl(channel, live),
+        href: shared.viewHref(channel),
         on: {
           click: (event) => shared.openOnPlainClick(event, channel.id),
           mouseenter: (event) => shared.showTip(event.currentTarget, channel, live),

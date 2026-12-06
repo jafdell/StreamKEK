@@ -17,7 +17,7 @@
       'a',
       {
         class: `skek-tip__stream${playing ? ' skek-tip__stream--playing' : ''}`,
-        href: siteOf(channel).streamUrl(channel, stream),
+        href: shared.viewHref(channel, stream.videoId),
         title: stream.title,
         on: {
           click: (event) => shared.openOnPlainClick(event, channel.id, stream.videoId),

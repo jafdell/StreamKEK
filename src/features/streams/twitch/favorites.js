@@ -135,7 +135,7 @@
       {
         class: `skek-card skek-card--favorite${isActive(channel) ? ' skek-card--active' : ''}`,
         'data-skek-channel': channel.id,
-        href: siteOf(channel).streamUrl(channel, live),
+        href: shared.viewHref(channel),
         on: {
           click: (event) => openFavorite(event, channel),
           mouseenter: (event) => shared.showTip(event.currentTarget, channel, live),

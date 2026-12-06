@@ -8,14 +8,19 @@
 
 const KICK = 'https://kick.com/';
 const TWITCH_ONLY = { topLevelSite: 'https://twitch.tv', hasCrossSiteAncestor: true };
-const COPIED = [
-  'session_token', // your sign-in
-  'cookie_preferences_set_v1', // the rest is your answer to Kick's consent banner
+const SIGN_IN = 'session_token';
+// Your answer to Kick's consent banner. Keep in step with kick/frames/consent.js, which lets the banner
+// save these itself inside Twitch when there's no answer on kick.com to copy, as when a blocker hides
+// the banner there.
+const CONSENT = [
+  'cookie_preferences_set_v1',
   'cookie_preferences_set_v2',
   'OptanonAlertBoxClosed',
   'OptanonConsent',
+  'OTAdditionalConsentString',
   'eupubconsent-v2',
 ];
+const COPIED = [SIGN_IN, ...CONSENT];
 // Nothing can delete a copy once the extension is removed or turned off, so each one only lasts a day.
 // The service worker saves them again every time it wakes.
 const COPY_LIFETIME_SECONDS = 24 * 60 * 60;
@@ -61,10 +66,12 @@ export function startTwitchFrameCookies() {
     else if (cause !== 'overwrite') removeCopy(cookie.name, cookie.storeId); // you signed out, or it expired
   });
 
+  // A sign-in copy goes when the real one has. A consent cookie without a real one may be the answer
+  // you gave the banner inside Twitch, so it stays.
   for (const name of COPIED) {
     chrome.cookies.get({ url: KICK, name }).then((cookie) => {
       if (cookie) saveCopy(cookie);
-      else removeCopy(name);
+      else if (name === SIGN_IN) removeCopy(name);
     });
   }
 }

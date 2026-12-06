@@ -1,14 +1,15 @@
-/* Over Twitch's top bar (1000), below its balloons and modals (5000). */
-.skek-preview {
-  position: fixed;
-  z-index: 4000;
-  width: 320px;
-  padding: 4px;
-  border-radius: 4px;
-  background: var(--skek-popup-bg);
-  box-shadow: 0 2px 8px var(--skek-popup-shadow);
-  pointer-events: none;
-}
+/* The tip itself is styled in streams/twitch/stream-tip.css. A Twitch channel's is over Twitch's top
+   bar (1000) and below its balloons (5000), so Twitch's own stays readable if preview.js misses it. */
+.skek-tip.skek-tip--twitch { z-index: 4000; }
+
+/* Twitch's own balloon for a live channel, while preview.js shows what it says in the tip. The
+   second is for a stream with guests. */
+html[data-skek-sidebar-tip] .tw-dialog-layer:has(.online-side-nav-channel-tooltip__body, .side-nav-guest-star-tooltip__body) { visibility: hidden; }
+
+/* A channel's row in a stream with guests. */
+.skek-tip__channel { display: flex; align-items: center; gap: 6px; padding: 2px; font-weight: 400; line-height: 1.4; }
+.skek-tip__channel img { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; }
+.skek-tip__channel-name { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 /* Also used by the YouTube tip in streams/twitch/stream-tip.js. Keeps its shape while loading. */
 .skek-preview-img {

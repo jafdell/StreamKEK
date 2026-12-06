@@ -47,7 +47,7 @@
       'a',
       {
         class: 'skek-stream',
-        href: site.streamUrl(channel, live),
+        href: shared.viewHref(channel),
         on: { click: (event) => shared.openOnPlainClick(event, channel.id) },
       },
       el(

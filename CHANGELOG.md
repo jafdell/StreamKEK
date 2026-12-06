@@ -5,6 +5,12 @@ What's new in each version of StreamKEK, newest first.
 <!-- The settings window shows this file under What's new, so keep its shape: a "## version - date"
      heading, then one "- " line per change, with ** around the part to show in bold. -->
 
+## 1.12.3 - 2026-12-06
+
+- **Sidebar previews:** hovering a live Twitch channel shows its title and preview together in one box beside the channel, like YouTube and Kick channels. A stream with guests lists each channel in it.
+- **Open in a new tab:** a middle click or Ctrl+click on a YouTube or Kick channel in the sidebar, Favorites or the Following page opens its stream in a new Twitch tab, not on YouTube or Kick.
+- **Fixed:** Kick streams could stay loading behind Kick's cookie prompt when nothing blocked the prompt, such as with Brave Shields off on Twitch. Your answer to it is now kept, and the stream starts.
+
 ## 1.12.2 - 2026-12-04
 
 - **Bigger YouTube and Kick player:** the player is now as wide as the page and sized like Twitch's, so a tall window no longer leaves black bars above and below the video.

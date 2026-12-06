@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "StreamKEK",
-  "version": "1.12.2",
+  "version": "1.12.3",
   "minimum_chrome_version": "145",
   "description": "Gives you more control over watching and chatting on Twitch, and brings YouTube and Kick live streams and their chat there too.",
   "icons": {
@@ -313,6 +313,17 @@
       ],
       "js": [
         "src/features/kick/frames/watch-start.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://kick.com/*"
+      ],
+      "js": [
+        "src/features/kick/frames/consent.js"
       ],
       "all_frames": true,
       "run_at": "document_start",
