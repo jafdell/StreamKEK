@@ -10,20 +10,11 @@
 
   const VIEW_ID = 'skek-view';
 
-  const paused = new Set();
-
-  function pauseTwitchVideos() {
-    for (const video of document.querySelectorAll('video')) {
-      if (!video.paused) {
-        paused.add(video);
-        video.pause();
-      }
-    }
-  }
-
-  function resumeTwitchVideos() {
-    for (const video of paused) if (video.isConnected) video.play().catch(() => {});
-    paused.clear();
+  // Twitch moves the stream you came from into its mini player as a view opens (see routes.js), so
+  // that's closed with its first button, Dismiss. Anything else of Twitch's that plays is paused.
+  function silenceTwitch() {
+    document.querySelector('.persistent-player[class*="--mini"] button')?.click();
+    for (const video of document.querySelectorAll('video')) video.pause();
   }
 
   function buildView() {
@@ -261,7 +252,7 @@
       placeView();
       tickTimer = setInterval(() => {
         placeView();
-        pauseTwitchVideos();
+        silenceTwitch();
         const stream = openStream();
         const { view } = state;
         if (view && stream) view.refs.uptime.textContent = uptime(stream.startedAt);
@@ -270,7 +261,7 @@
     }
     if (state.openId !== id) state.pinnedVideoId = null;
     state.openId = id;
-    pauseTwitchVideos();
+    silenceTwitch();
     updateInfo();
     shared.renderSidebar();
   }
@@ -284,9 +275,8 @@
     state.routeVideoId = null;
     state.pinnedVideoId = null;
     if (savedTitle) document.title = savedTitle;
-    resumeTwitchVideos();
     shared.renderSidebar();
   }
 
-  Object.assign(shared, { updateInfo, placeRoot, placeView, openView, closeView, pauseTwitchVideos, resumeTwitchVideos });
+  Object.assign(shared, { updateInfo, placeRoot, placeView, openView, closeView, silenceTwitch });
 })();

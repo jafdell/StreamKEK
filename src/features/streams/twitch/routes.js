@@ -14,22 +14,25 @@
   const STREAM_PATH = new RegExp(`^/(${routePatterns.join('|')})/?$`);
   const SHORTENED_PATHS = siteEntries.map(([, { routePrefix }]) => `/${routePrefix}`);
   const FALLBACK_PATH = '/directory/following';
+  const QUIET_PATH = '/directory';
 
-  // Twitch's router doesn't see pushState, so it keeps the page you came from behind
-  // the view. It only sees /yt/... or /kick/... on a reload or back/forward, where it renders
-  // its not-found page and shortens the address to /yt or /kick, sometimes before our popstate
-  // listener runs. So each history entry also records its route in its state, and
-  // twitchPageLost tracks whether Twitch has left the page you came from.
+  // Twitch's router doesn't see pushState, only popstate, and it reads the address as it handles
+  // one. So leaving a Twitch page for a view first has Twitch show Browse behind it, then puts the
+  // view's address back: a channel left behind the view would follow its raid, and take the view
+  // with it. Closing the view has Twitch show the page you came from again, which returnUrl says.
+  //
+  // Twitch also sees /yt/... or /kick/... itself on a reload or back/forward, where it renders its
+  // not-found page and shortens the address to /yt or /kick, sometimes before our popstate listener
+  // runs. So each history entry also records its route in its state.
   //
   // The multi-stream view's address is the Following page, with its streams after the #. Not the
-  // page you came from, because Twitch strips the # from a channel's page as it loads. Twitch's router
-  // doesn't see this either, so the page you came from stays behind the view, and returnUrl says which.
+  // page you came from, because Twitch strips the # from a channel's page as it loads.
   const isMultiUrl = () => parseMultiHash(location.hash).length > 0;
 
   // Read synchronously while this file loads, before Twitch can shorten the address. Never move this behind init, a promise or a timer.
   let currentRoute = location.pathname.match(STREAM_PATH)?.[1] ?? null;
-  let twitchPageLost = !!currentRoute;
   let returnUrl = null;
+  let movingTwitchPage = false;
 
   function slugFor(channel) {
     const name = channel.slug ?? channel.handle?.replace(/^@/, '') ?? channel.id;
@@ -53,56 +56,58 @@
     return route ? { ...rest, skekRoute: route } : rest;
   }
 
-  // What to go back to, unless this address is one of ours and Twitch's page is another.
-  function rememberTwitchPage() {
-    // Twitch accepts an address like //example.com/x, which would leave Twitch if sent back to.
-    if (!location.pathname.match(STREAM_PATH) && !isMultiUrl()) returnUrl = location.pathname.replace(/^\/+/, '/') + location.search;
+  // A new history entry that Twitch's router shows too. Our popstate listener then syncs the view.
+  function showTwitchPage(entryState, url) {
+    history.pushState(entryState, '', url);
+    dispatchEvent(new PopStateEvent('popstate'));
+  }
+
+  // A new history entry for one of our views, with Browse behind it if this is a Twitch page.
+  function pushViewUrl(entryState, url) {
+    if (!location.pathname.match(STREAM_PATH) && !isMultiUrl()) {
+      // Twitch accepts an address like //example.com/x, which would leave Twitch if sent back to.
+      returnUrl = location.pathname.replace(/^\/+/, '/') + location.search;
+      movingTwitchPage = true;
+      showTwitchPage(entryState, QUIET_PATH);
+      movingTwitchPage = false;
+      history.replaceState(entryState, '', url);
+    } else {
+      history.pushState(entryState, '', url);
+    }
   }
 
   function navigateTo(id, videoId = null) {
     const channel = id && state.channels.find((c) => c.id === id);
-    if (channel) {
-      rememberTwitchPage();
-      const route = routeFor(channel, videoId);
-      history.pushState(stateWithRoute(route), '', `/${route}`);
-    } else if (twitchPageLost) {
-      // Twitch is on its not-found page, so this needs a real page load.
-      location.assign(returnUrl ?? FALLBACK_PATH);
+    if (!channel) {
+      showTwitchPage(stateWithRoute(null), returnUrl ?? FALLBACK_PATH);
       return;
-    } else {
-      history.pushState(stateWithRoute(null), '', returnUrl ?? FALLBACK_PATH);
     }
+    const route = routeFor(channel, videoId);
+    pushViewUrl(stateWithRoute(route), `/${route}`);
     syncWithUrl();
   }
 
-  // Twitch's router doesn't see pushState by itself, but it does follow popstate. Twitch keeps
-  // which view of a channel to show in the entry's state, so a copy of this page's would open the
-  // channel's Home, with the stream in the picture at its top, from any page that was on Home.
+  // Twitch keeps which view of a channel to show in the entry's state, so a copy of this page's
+  // would open the channel's Home, with the stream in the picture at its top, from any page that
+  // was on Home.
   function openTwitchChannel(channel) {
-    history.pushState({ ...stateWithRoute(null), usr: { channelView: 'Watch' } }, '', `/${channel.login}`);
-    dispatchEvent(new PopStateEvent('popstate'));
+    showTwitchPage({ ...stateWithRoute(null), usr: { channelView: 'Watch' } }, `/${channel.login}`);
   }
 
   // Opens the multi-stream view with these streams, or changes the ones in it, which isn't a new
   // history entry: Back leaves the view rather than undoing each stream.
   function showMulti(entries) {
     const url = `${FALLBACK_PATH}${multiHash(entries)}`;
-    if (isMultiUrl()) {
-      history.replaceState(history.state, '', url);
-    } else {
-      rememberTwitchPage();
-      history.pushState(stateWithRoute(null), '', url);
-    }
+    if (isMultiUrl()) history.replaceState(history.state, '', url);
+    else pushViewUrl(stateWithRoute(null), url);
     syncWithUrl();
   }
 
-  // Leaves the view for the one stream left in it, or the page behind it if there's none. A Twitch
-  // stream that's the page behind it just carries on playing.
+  // Leaves the view for the one stream left in it, or the page you came from if there's none.
   function leaveMulti(channel, videoId = null) {
     if (!channel) navigateTo(null);
-    else if (platformOf(channel) !== 'twitch') navigateTo(channel.id, videoId);
-    else if (!twitchPageLost && returnUrl?.toLowerCase() === `/${channel.login}`) navigateTo(null);
-    else openTwitchChannel(channel);
+    else if (platformOf(channel) === 'twitch') openTwitchChannel(channel);
+    else navigateTo(channel.id, videoId);
   }
 
   // Takes the view out of this history entry, so Back doesn't come straight back to it. Only for an
@@ -128,16 +133,11 @@
     // Only the route's own site: /kick from a YouTube stream is a Twitch channel you clicked.
     if (SHORTENED_PATHS.includes(location.pathname) && currentRoute?.startsWith(`${location.pathname.slice(1)}/`)) {
       if (state.channelsLoaded && !routeParts(currentRoute).channel) currentRoute = null;
-      else {
-        twitchPageLost = true;
-        history.replaceState(stateWithRoute(currentRoute), '', `/${currentRoute}`);
-      }
+      else history.replaceState(stateWithRoute(currentRoute), '', `/${currentRoute}`);
     }
 
     currentRoute = location.pathname.match(STREAM_PATH)?.[1] ?? null;
     const multi = parseMultiHash(location.hash);
-    // The view's address hides what's behind it, so that hasn't changed.
-    if (!currentRoute && !multi.length) twitchPageLost = false;
 
     shared.renderFollowing();
     if (!state.channelsLoaded) return;
@@ -177,17 +177,13 @@
   // Registered from init in main.js, not here: its order relative to Twitch's own
   // popstate listener matters (see the note above).
   function handlePopState(event) {
+    // pushViewUrl's own popstate, while the address is Browse's for a moment.
+    if (movingTwitchPage) return;
     const saved = event.state?.skekRoute;
     // Routes saved by older versions have no site in them, and were all YouTube.
     const hasSite = (route) => SHORTENED_PATHS.some((path) => route.startsWith(`${path.slice(1)}/`));
     const route = (saved && !hasSite(saved) ? `yt/${saved}` : saved) ?? location.pathname.match(STREAM_PATH)?.[1];
-    if (route) {
-      currentRoute = route;
-      twitchPageLost = true;
-    } else if (isMultiUrl()) {
-      // Twitch's router saw this one, so the Following page is behind the view now.
-      returnUrl = null;
-    }
+    if (route) currentRoute = route;
     syncWithUrl();
   }
 

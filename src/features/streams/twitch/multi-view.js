@@ -9,7 +9,7 @@
 
   const shared = skek.streams;
   const { el, icon, onBodyReady } = skek.helpers;
-  const { state, platformOf, siteOf, streamsOf, compact, frame, chatSettings, placeRoot, pauseTwitchVideos, resumeTwitchVideos, multiLayout, swapStreams, askPictureInPicture, MAX_MULTI_STREAMS, CHANNEL_PATH } = shared;
+  const { state, platformOf, siteOf, streamsOf, compact, frame, chatSettings, placeRoot, silenceTwitch, multiLayout, swapStreams, askPictureInPicture, MAX_MULTI_STREAMS, CHANNEL_PATH } = shared;
 
   const VIEW_ID = 'skek-view';
   const PLAYER_ALLOW = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -593,11 +593,11 @@
     observer.observe(refs.stage);
     tickTimer = setInterval(() => {
       placeMulti();
-      pauseTwitchVideos();
+      silenceTwitch();
       if (document.title !== TITLE) document.title = TITLE;
     }, TICK_MS);
     document.title = TITLE;
-    pauseTwitchVideos();
+    silenceTwitch();
   }
 
   function closeMulti() {
@@ -609,7 +609,6 @@
     state.multi.root.remove();
     state.multi = null;
     if (savedTitle) document.title = savedTitle;
-    resumeTwitchVideos();
     shared.renderSidebar();
   }
 
