@@ -2,8 +2,9 @@
 html:not([data-skek-dragging]) .skek-section--no-live-favorites { display: none; }
 html[data-skek-dragging] #skek-favorites { outline: 1px dashed var(--color-border-base, rgba(83, 83, 95, 0.48)); outline-offset: -1px; }
 
-/* A favorite's own card in Twitch's list, while it's in Favorites instead. */
-.side-nav-card[data-skek-favorite] { display: none; }
+/* A favorite's own card in Twitch's list, while it's in Favorites instead. In the collapsed sidebar
+   Twitch's own class sets display with !important. */
+.side-nav-card[data-skek-favorite] { display: none !important; }
 
 /* Which site a favorite is from. */
 .skek-card__avatar { position: relative; }
