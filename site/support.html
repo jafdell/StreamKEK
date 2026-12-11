@@ -74,8 +74,8 @@
             <dd>Check that your computer lets the browser show notifications, and that Do Not Disturb or a Focus mode is not holding them back.</dd>
           </div>
           <div class="spec__row">
-            <dt>Streams lag on a second screen</dt>
-            <dd>If your screens have different refresh rates, like 170 Hz and 60 Hz, streams can lag on the slower one while the browser is the selected window, especially with several open. Chrome and Brave both do this. The easiest fix is to move the browser to your fastest screen.</dd>
+            <dt>Multi-stream lags or falls behind</dt>
+            <dd>Usually it's your screens, not your PC. On Windows, with screens at different refresh rates, like 170 Hz and 60 Hz, several streams drop frames on the slower screen while the CPU and GPU sit idle. Turning off Windows' Multiplane Overlay fixes it and keeps 1440p. Right-click Start, open <strong>Terminal (Admin)</strong>, run <code>reg add "HKLM\SOFTWARE\Microsoft\Windows\Dwm" /v OverlayTestMode /t REG_DWORD /d 5 /f</code> and restart. To undo it, run <code>reg delete "HKLM\SOFTWARE\Microsoft\Windows\Dwm" /v OverlayTestMode /f</code> and restart. Leave the browser's <code>#use-angle</code> flag on <strong>Default</strong>: <strong>D3D11 WARP</strong> hides the lag too, but it uses far more CPU and removes 1440p.</dd>
           </div>
           <div class="spec__row">
             <dt>Something stopped working</dt>

@@ -1,0 +1,6 @@
+/* The Hide replies setting; see hide-replies.js, which sets the attribute only on a reply in Twitch's
+   live chat that answers someone else. Turning the setting off shows them again straight away. */
+
+html[data-skek-on~='hideChatReplies'] [data-a-target='chat-line-message'][data-skek-reply-hidden] {
+  display: none !important;
+}

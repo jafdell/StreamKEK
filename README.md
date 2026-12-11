@@ -20,6 +20,7 @@ It works in Chrome, Brave and other Chromium browsers, with no API key and no ex
 - **Theatre mode (Alt+T):** on YouTube and Kick streams, like Twitch's own.
 - **Picture-in-picture (Alt+P):** pop a Twitch, YouTube or Kick stream out into a small window that stays on top of your other apps, which you can move and resize.
 - **Audio only (Alt+A):** listen to a Twitch stream or video without the picture, which saves data and battery.
+- **Catch up to live:** see how far behind live a Twitch stream is, beside the volume, and click it to jump back to live.
 - **Volume boost:** make a quiet Twitch stream or video up to four times louder with the button beside the volume, until you reload or change channel.
 - **Keep quality in background tabs:** stop Twitch lowering a live stream to 360p when its tab is in the background. Off by default.
 - **Reload player on errors:** Twitch's player reloads itself when a stream stops with an error, instead of you doing it by hand.
@@ -35,6 +36,8 @@ It works in Chrome, Brave and other Chromium browsers, with no API key and no ex
 - **Chat font size:** one text size for Twitch, YouTube and Kick chat.
 - **Latest emote in the chat box:** the empty Twitch chat box shows the name of the emote chat used last, and Tab puts it in your message.
 - **When you followed a channel:** type `/followed` in Twitch chat to see the date, shown only to you. Your own card in chat shows it too.
+- **Hide extra badges:** hide every badge in Twitch chat except broadcaster, moderator, VIP, artist, subscriber, founder, Twitch staff and verified. Off by default.
+- **Hide replies:** remove replies between other chatters from Twitch chat, keeping replies to you. Off by default.
 - **See deleted messages:** keep reading a message in Twitch chat after a moderator deletes it. Off by default.
 - **Cleaner chat:** hide Twitch chat's timestamps, top strip, drops, pinned messages and Hype Train.
 
@@ -80,7 +83,15 @@ To update, replace the files in the same folder (or `git pull`), then press **Re
 - **"Sign in to chat" in Brave:** if chat says this while you're signed in to YouTube or Kick, open Brave Shields on twitch.tv and allow cross-site cookies.
 - **A Kick stream keeps loading:** open kick.com and answer its cookie prompt once.
 - **No notifications:** check that your computer lets the browser show notifications, and that Do Not Disturb or a Focus isn't holding them back.
-- **Streams lag on a second screen:** if your screens have different refresh rates, like 170 Hz and 60 Hz, streams can lag on the slower one while the browser is the selected window, especially with several open. Chrome and Brave both do this. The easiest fix is to move the browser to your fastest screen. To keep it where it is, open `chrome://flags/#use-angle` (`brave://flags/#use-angle` in Brave), choose **D3D11 WARP** and relaunch. This uses much more CPU across the whole browser, so it suits faster PCs. Set it back to **Default** if your PC struggles.
+- **Multi-stream lags or falls behind:** usually it's your screens, not your PC. On Windows, with screens at different refresh rates, like 170 Hz and 60 Hz, several streams drop frames on the slower screen while the CPU and GPU sit idle. Turning off Windows' Multiplane Overlay fixes it and keeps 1440p. Right-click Start, open **Terminal (Admin)**, run this and restart:
+  ```
+  reg add "HKLM\SOFTWARE\Microsoft\Windows\Dwm" /v OverlayTestMode /t REG_DWORD /d 5 /f
+  ```
+  To undo it, run this and restart:
+  ```
+  reg delete "HKLM\SOFTWARE\Microsoft\Windows\Dwm" /v OverlayTestMode /f
+  ```
+  Leave `chrome://flags/#use-angle` (`brave://flags/#use-angle` in Brave) on **Default**. **D3D11 WARP** hides the lag too, but it uses far more CPU and removes 1440p.
 - **Something stopped working:** StreamKEK relies on how Twitch, YouTube and Kick build their pages, so their updates can break parts of it. Report it, as below.
 
 ## Feedback and contributing

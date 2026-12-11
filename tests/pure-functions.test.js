@@ -116,6 +116,24 @@ test('answerText says when you followed and how long ago, or why it cannot', () 
   assert.equal(cardText(at, 'en-US'), 'Followed since August 22, 2015');
 });
 
+const catchUpContext = { skek: {} };
+vm.runInNewContext(readFileSync(new URL('../src/features/player/catch-up.js', import.meta.url), 'utf8'), catchUpContext);
+const { isBehind, delayText } = catchUpContext.skek.catchUp;
+
+test('isBehind goes by how far behind Twitch keeps a stream with and without Low Latency', () => {
+  assert.equal(isBehind(2.4, 'low'), false);
+  assert.equal(isBehind(3.5, 'low'), true);
+  assert.equal(isBehind(6.2, 'normal'), false);
+  assert.equal(isBehind(9, 'normal'), true);
+  assert.equal(isBehind(8, null), false, 'no mode counts as Low Latency off');
+});
+
+test('delayText shows tenths under ten seconds only', () => {
+  assert.equal(delayText(1.84), '1.8 s');
+  assert.equal(delayText(0.9), '0.9 s');
+  assert.equal(delayText(12.4), '12 s');
+});
+
 const goLiveContext = { skek: {} };
 vm.runInNewContext(readFileSync(new URL('../src/features/player/go-live.js', import.meta.url), 'utf8'), goLiveContext);
 const { channelPage, reloadNow } = goLiveContext.skek.goLive;
@@ -1184,4 +1202,32 @@ test('boldParts splits a change where ** is', () => {
     { text: ' together.', bold: false },
   ]);
   assert.deepEqual(plain(boldParts('Plain <b>text</b>, with one ** left over.')), [{ text: 'Plain <b>text</b>, with one ** left over.', bold: false }]);
+});
+
+const hideBadgesContext = { skek: {}, window: {}, location: { hostname: 'www.twitch.tv', ancestorOrigins: [] } };
+vm.runInNewContext(readFileSync(new URL('../src/features/chat/hide-badges.js', import.meta.url), 'utf8'), hideBadgesContext);
+const { keptBadgeIds, badgeRule } = hideBadgesContext.skek.hideBadges;
+
+test('keptBadgeIds keeps only the ids of the badges that stay', () => {
+  const url = (id) => `https://static-cdn.jtvnw.net/badges/v1/${id}/1`;
+  const badges = [
+    { setID: 'moderator', imageURL: url('3267646d-33f0-4b17-b3df-f923a41db1d0') },
+    { setID: 'subscriber', imageURL: url('5D9F2208-5DD8-11E7-8513-2FF4ADFAE661') },
+    { setID: 'partner', imageURL: url('d12a2e27-16f6-41d0-ab77-b780518f00a3') },
+    { setID: 'turbo', imageURL: url('bd444ec6-8f34-4bf9-91f4-af1e3428d80f') },
+    { setID: 'premium', imageURL: url('bbbe0db0-a598-423e-86d0-f9fb98ca1933') },
+    { setID: 'moderator', imageURL: 'not a badge address' },
+    null,
+  ];
+  assert.deepEqual(plain(keptBadgeIds(badges)), ['3267646d-33f0-4b17-b3df-f923a41db1d0', '5d9f2208-5dd8-11e7-8513-2ff4adfae661', 'd12a2e27-16f6-41d0-ab77-b780518f00a3']);
+  assert.deepEqual(plain(keptBadgeIds(null)), []);
+});
+
+test('badgeRule hides every badge but the kept ones, and nothing outside chat messages', () => {
+  const rule = badgeRule(['abc-1', "x'] , body { color: red"]);
+  assert.match(rule, /img\.chat-badge:not\(\[src\*='\/abc-1\/'\]\)/);
+  assert.doesNotMatch(rule, /body/, 'only ids made of hex digits and dashes go in');
+  const scope = "html[data-skek-on~='hideChatBadges'] :is([data-a-target='chat-line-message'], .vod-message) div:has(> ";
+  assert.ok(rule.startsWith(scope));
+  assert.equal(rule.split(scope).length, 3, 'both selectors are scoped to chat messages');
 });

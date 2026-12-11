@@ -104,6 +104,20 @@
       default: false,
     },
     {
+      key: 'hideChatBadges',
+      category: 'Chat',
+      label: 'Hide extra badges',
+      hint: 'Hides every badge in Twitch chat except broadcaster, moderator, VIP, artist, subscriber, founder, Twitch staff and verified.',
+      default: false,
+    },
+    {
+      key: 'hideChatReplies',
+      category: 'Chat',
+      label: 'Hide replies',
+      hint: "Removes replies to other chatters from Twitch chat. Replies to you, and your own replies, still show, and so does every message that isn't a reply.",
+      default: false,
+    },
+    {
       key: 'hideChatHypeTrain',
       category: 'Chat',
       label: 'Hide Hype Train',

@@ -71,7 +71,9 @@
         "src/features/chat/claim-points.js",
         "src/features/chat/chat-words.js",
         "src/features/chat/deleted-messages.js",
+        "src/features/chat/hide-replies.js",
         "src/features/chat/emotes.js",
+        "src/features/chat/hide-badges.js",
         "src/features/chat/recent-emotes.js",
         "src/features/chat/emote-picker.js",
         "src/features/chat/latest-emote.js",
@@ -82,7 +84,8 @@
         "src/features/player/audio-only.js",
         "src/features/player/volume-boost.js",
         "src/features/player/picture-in-picture.js",
-        "src/features/player/go-live.js"
+        "src/features/player/go-live.js",
+        "src/features/player/catch-up.js"
       ],
       "css": [
         "src/features/themes/palettes.css",
@@ -101,6 +104,7 @@
         "src/features/chat/sections.css",
         "src/features/chat/chat-words.css",
         "src/features/chat/deleted-messages.css",
+        "src/features/chat/hide-replies.css",
         "src/features/chat/emotes.css",
         "src/features/chat/emote-picker.css",
         "src/features/chat/latest-emote.css",
@@ -110,6 +114,7 @@
         "src/features/player/audio-only.css",
         "src/features/player/volume-boost.css",
         "src/features/player/picture-in-picture.css",
+        "src/features/player/catch-up.css",
         "src/features/player/floating-window.css",
         "src/features/streams/twitch/sidebar.css",
         "src/features/streams/twitch/favorites.css",
@@ -130,7 +135,8 @@
         "src/features/player/quality.js",
         "src/features/player/audio-only-player.js",
         "src/features/player/auto-reload.js",
-        "src/features/player/background-quality.js"
+        "src/features/player/background-quality.js",
+        "src/features/player/catch-up-player.js"
       ],
       "run_at": "document_idle",
       "world": "MAIN"
@@ -189,7 +195,9 @@
         "src/features/streams/frames/layout-keys.js",
         "src/features/chat/chat-words.js",
         "src/features/chat/deleted-messages.js",
+        "src/features/chat/hide-replies.js",
         "src/features/chat/emotes.js",
+        "src/features/chat/hide-badges.js",
         "src/features/chat/recent-emotes.js",
         "src/features/chat/emote-picker.js",
         "src/features/chat/latest-emote.js",
@@ -204,6 +212,7 @@
         "src/features/chat/sections.css",
         "src/features/chat/chat-words.css",
         "src/features/chat/deleted-messages.css",
+        "src/features/chat/hide-replies.css",
         "src/features/chat/emotes.css",
         "src/features/chat/emote-picker.css",
         "src/features/chat/latest-emote.css",

@@ -1,0 +1,36 @@
+/* Catch up to live on Twitch's own player: the delay and its button in the player controls.
+   catch-up.js says what the attributes mean. */
+
+/* No delay from the player means there's nothing to catch up: a video, a clip, or Twitch changed
+   its player. */
+html:not([data-skek-live-delay]) .skek-catch-up {
+  display: none !important;
+}
+
+/* Twitch's buttons are square, and this one holds the delay beside its icon. */
+.skek-catch-up,
+.skek-catch-up > *,
+.skek-catch-up button {
+  width: auto !important;
+}
+
+.skek-catch-up button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.55;
+}
+
+.skek-catch-up button:is(:hover, :focus-visible),
+.skek-catch-up--behind button {
+  opacity: 1;
+}
+
+.skek-catch-up--behind button {
+  color: var(--color-twitch-purple-11, #bf94ff);
+}
