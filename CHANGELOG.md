@@ -13,6 +13,8 @@ What's new in each version of StreamKEK, newest first.
 - **Multi-stream lag:** if multi-stream lags on Windows with screens at different refresh rates, the README and the website's support page now explain how turning off Multiplane Overlay fixes it, while keeping 1440p.
 - **Fixed:** a YouTube or Kick stream opened from a Twitch channel no longer closes when that Twitch channel raids, taking you to the raided channel.
 - **Fixed:** with the sidebar collapsed, a live Twitch favorite showed twice, in Favorites and in its usual place.
+- **Fixed:** in the Ambient theme, notices among chat's messages, like a subscription, stayed solid boxes on the lit chat. They're now a see-through dark tint that lets the stream's light show.
+- **Fixed:** in the Ambient theme, a live channel's Home, About, Videos and Schedule tabs, opened for example by clicking the streamer's name under the player, showed the whole stream full-size behind the page.
 
 ## 1.12.3 - 2026-12-06
 
