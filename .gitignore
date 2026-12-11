@@ -3,6 +3,7 @@ _metadata/
 *.crx
 *.zip
 AGENTS.md
+CLAUDE.md
 .claude/
 .DS_Store
 Thumbs.db
