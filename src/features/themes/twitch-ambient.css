@@ -86,9 +86,11 @@ html[data-skek-theme='ambient']:not([data-skek-covered]) :is(.top-nav__menu, .si
    on the lit chat. The strip with top gifters, cheerers and goals sits above the messages and
    goes see-through with chat, always, so it's whatever chat is. The cards for drops and pinned
    messages lie over the messages, so while lit they're dark glass instead: clear enough to let
-   the light through, dark enough to read. features/chat/sections.css finds the strip the same
-   way. */
-html[data-skek-theme='ambient'] .chat-room__content > :first-child:not(:has([class*='chat-list--'], .community-highlight, .chat-input)) {
+   the light through, dark enough to read. Twitch's own card around them paints chat's color too,
+   behind a card that's opened up, so that one goes see-through like the strip.
+   features/chat/sections.css finds the strip the same way. */
+html[data-skek-theme='ambient'] .chat-room__content > :first-child:not(:has([class*='chat-list--'], .community-highlight, .chat-input)),
+html[data-skek-theme='ambient'] .community-highlight-stack__card {
   --color-background-base: transparent;
 }
 html[data-skek-lit] :is(.community-highlight, .community-highlight-stack__backlog-card) {
