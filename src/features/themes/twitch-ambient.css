@@ -100,6 +100,13 @@ html[data-skek-lit] :is(.community-highlight, .community-highlight-stack__backlo
   backdrop-filter: blur(12px);
 }
 
+/* Notices among the messages, like a subscription, are boxes in Twitch's second background
+   color, which stayed solid on the lit chat. They take the cards' dark glass, as anything else
+   among the messages that's painted in that color does. */
+html[data-skek-lit] .chat-scrollable-area__message-container {
+  --color-background-alt: rgb(from var(--skek-t-base) r g b / 0.7);
+}
+
 /* In theatre mode Twitch lays the player (3000) and chat (3001) over its page, so the light moves
    up to right under them, with black behind it to cover the page as they did. twitch-effects.js
    says when. */
