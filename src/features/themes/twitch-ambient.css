@@ -81,6 +81,25 @@ html[data-skek-theme='ambient']:not([data-skek-covered]) :is(.top-nav__menu, .si
   transition: background-color 0.8s linear;
 }
 
+/* What Twitch shows over the top of chat, which the Hide settings in src/settings.js can take
+   away, is painted in chat's color, so in the other themes it matches chat. Here it stayed black
+   on the lit chat. The strip with top gifters, cheerers and goals sits above the messages and
+   goes see-through with chat, always, so it's whatever chat is. The cards for drops and pinned
+   messages lie over the messages, so while lit they're dark glass instead: clear enough to let
+   the light through, dark enough to read. The boxes Twitch wraps around them paint chat's color
+   too, behind a card that's opened up, where it showed as a black frame. Those have no names of
+   their own, only that the stack is in them, so everything around the stack goes see-through
+   like the strip. features/chat/sections.css finds the strip the same way. */
+html[data-skek-theme='ambient'] .chat-room__content > :first-child:not(:has([class*='chat-list--'], .community-highlight, .chat-input)),
+html[data-skek-theme='ambient'] .chat-room__content :has(.community-highlight-stack__card),
+html[data-skek-theme='ambient'] .community-highlight-stack__card {
+  --color-background-base: transparent;
+}
+html[data-skek-lit] :is(.community-highlight, .community-highlight-stack__backlog-card) {
+  --color-background-base: rgb(from var(--skek-t-base) r g b / 0.7);
+  backdrop-filter: blur(12px);
+}
+
 /* In theatre mode Twitch lays the player (3000) and chat (3001) over its page, so the light moves
    up to right under them, with black behind it to cover the page as they did. twitch-effects.js
    says when. */
