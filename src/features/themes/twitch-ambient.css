@@ -36,6 +36,9 @@
    black goes too, so the bars beside a picture of another shape take the light, and Twitch's
    picture behind the player, which would show there. !important because Twitch's rule for the
    sidebar has it, and it writes the black behind the player on the element itself.
+   Not the details on a live channel's Home, About, Videos and Schedule tabs: there Twitch plays
+   the stream full-size at the top of the page and covers all but its top with those details, so
+   see-through they showed the whole video behind the page.
    If Twitch changes one of these, that panel just stays black. */
 html[data-skek-lit] :is(
   .top-nav__menu,
@@ -44,7 +47,7 @@ html[data-skek-lit] :is(
   .channel-root__player > div > div,
   .channel-root__player-background,
   .channel-root__info,
-  .channel-info-content,
+  .channel-info-content:not(.channel-root__info--home *),
   .channel-root__right-column,
   .channel-root__right-column > div,
   .stream-chat-header,
