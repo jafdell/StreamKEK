@@ -14,7 +14,7 @@ body:
     attributes:
       label: StreamKEK version
       description: Shown at the bottom left of the settings window.
-      placeholder: 1.12.3
+      placeholder: 1.13.0
     validations:
       required: true
   - type: input

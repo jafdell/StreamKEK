@@ -5,6 +5,15 @@ What's new in each version of StreamKEK, newest first.
 <!-- The settings window shows this file under What's new, so keep its shape: a "## version - date"
      heading, then one "- " line per change, with ** around the part to show in bold. -->
 
+## 1.13.0 - 2026-12-11
+
+- **Catch up to live:** Twitch's player shows how far behind live a stream is, beside the volume, in purple once it's clearly behind. Click it to jump back to live.
+- **Hide replies:** a new setting under Chat removes replies between other chatters from Twitch chat. Replies to you, and your own, still show. Off by default.
+- **Hide extra badges:** a new setting under Chat hides every badge in Twitch chat except broadcaster, moderator, VIP, artist, subscriber, founder, Twitch staff and verified. Off by default.
+- **Multi-stream lag:** if multi-stream lags on Windows with screens at different refresh rates, the README and the website's support page now explain how turning off Multiplane Overlay fixes it, while keeping 1440p.
+- **Fixed:** a YouTube or Kick stream opened from a Twitch channel no longer closes when that Twitch channel raids, taking you to the raided channel.
+- **Fixed:** with the sidebar collapsed, a live Twitch favorite showed twice, in Favorites and in its usual place.
+
 ## 1.12.3 - 2026-12-06
 
 - **Sidebar previews:** hovering a live Twitch channel shows its title and preview together in one box beside the channel, like YouTube and Kick channels. A stream with guests lists each channel in it.
