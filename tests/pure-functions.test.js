@@ -230,6 +230,24 @@ test('wordToComplete finds the word before the cursor, and leaves what Twitch co
   for (const text of ['@name', ':emote', '/me']) assert.equal(wordToComplete(text, text.length), null, text);
 });
 
+const mentionContext = {};
+vm.runInNewContext(readFileSync(new URL('../src/features/chat/mention-filter.js', import.meta.url), 'utf8'), mentionContext);
+const { mentionName } = mentionContext.skekMentionFilter;
+
+test('mentionName finds the @name closest before the cursor, typed or finished', () => {
+  assert.equal(mentionName('@ch', 3), 'ch');
+  assert.equal(mentionName('@Ch_4 ', 6), 'Ch_4', 'the name is finished');
+  assert.equal(mentionName('@Ch_4 what did you say', 22), 'Ch_4', 'writing the rest of the message');
+  assert.equal(mentionName('@ann and @bob hi', 16), 'bob', 'the last one before the cursor');
+  assert.equal(mentionName('@ann and @bob hi', 6), 'ann');
+  assert.equal(mentionName('hi @bob', 0), 'bob', 'none before the cursor');
+  assert.equal(mentionName('@', 1), null, 'no letters yet');
+  assert.equal(mentionName('mail@ch', 7), null, 'the @ is inside a word');
+  assert.equal(mentionName('@ché', 4), null, 'not a Twitch login');
+  assert.equal(mentionName('hello there', 11), null);
+  assert.equal(mentionName('', 0), null);
+});
+
 test('emoteCompletions matches the start of a name in any case, with matching case first', () => {
   const names = ['KEKW', 'kekw2', 'KEK', 'pepeKEK', 'KEK', 'Kappa'];
   assert.deepEqual(plain(emoteCompletions('KE', names)), ['KEK', 'KEKW', 'kekw2']);

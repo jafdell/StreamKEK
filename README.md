@@ -35,6 +35,7 @@ It works in Chrome, Brave and other Chromium browsers, with no API key and no ex
 - **Blocked and highlighted words:** remove messages containing the words you choose, or make them stand out, in Twitch, YouTube and Kick chat.
 - **Chat font size:** one text size for Twitch, YouTube and Kick chat.
 - **Latest emote in the chat box:** the empty Twitch chat box shows the name of the emote chat used last, and Tab puts it in your message.
+- **Filter chat by @name:** type @ and a name in Twitch chat to see only what those chatters said while you write to them.
 - **When you followed a channel:** type `/followed` in Twitch chat to see the date, shown only to you. Your own card in chat shows it too.
 - **Hide extra badges:** hide every badge in Twitch chat except broadcaster, moderator, VIP, artist, subscriber, founder, Twitch staff and verified. Off by default.
 - **Hide replies:** remove replies between other chatters from Twitch chat, keeping replies to you. Off by default.
