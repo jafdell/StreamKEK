@@ -167,6 +167,13 @@
       default: true,
     },
     {
+      key: 'chatMentionFilter',
+      category: 'Chat',
+      label: 'Filter chat by @name',
+      hint: "Type @ and a name in Twitch's chat box to see only that chatter's messages.",
+      default: true,
+    },
+    {
       key: 'hidePlayerExtensions',
       category: 'Player',
       label: 'Hide extensions over the video',
