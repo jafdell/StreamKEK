@@ -5,6 +5,11 @@ What's new in each version of StreamKEK, newest first.
 <!-- The settings window shows this file under What's new, so keep its shape: a "## version - date"
      heading, then one "- " line per change, with ** around the part to show in bold. -->
 
+## 1.13.1 - 2026-12-16
+
+- **Filter chat by @name:** typing @ and a name in Twitch's chat box shows only the messages from chatters whose names start with it, so it's easy to see what someone said while you write to them. New messages from them show as they come, and removing the @ or sending the message shows all of chat again. A new setting under Chat, on by default.
+- **Shorter hints:** the hints under each setting in this window are shorter, keeping what the setting does and what you need to use it.
+
 ## 1.13.0 - 2026-12-11
 
 - **Catch up to live:** Twitch's player shows how far behind live a stream is, beside the volume, in purple once it's clearly behind. Click it to jump back to live.
